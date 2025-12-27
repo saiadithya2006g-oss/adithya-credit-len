@@ -49,7 +49,7 @@ type ProfileFormValues = z.infer<typeof profileSchema>;
 type ProfileFormProps = {
     user: User;
     beneficiary: Beneficiary & {
-        bankDetails?: any; // Add from proposal
+        bankDetails?: any;
     }
 }
 
