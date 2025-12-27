@@ -13,7 +13,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <header className="sticky top-0 z-40 w-full border-b bg-card">
-        <div className="container mx-auto flex h-16 items-center px-4">
+        <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-6 md:gap-10">
             <Link href="/dashboard" className="flex items-center space-x-2">
               <Logo className="h-6 w-6" />
@@ -21,19 +21,17 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </Link>
             <MainNav />
           </div>
-          <div className="flex flex-1 items-center justify-end space-x-2 sm:space-x-4">
-            <div className="w-full flex-1 max-w-xs sm:max-w-sm">
-                <AiSearch />
+          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="w-full max-w-xs sm:max-w-sm">
+              <AiSearch />
             </div>
-            <nav className="flex items-center space-x-2 sm:space-x-4">
-               <Link href="/billing" className={cn(
-                  buttonVariants({ variant: "ghost", size: "sm" }),
-                  "hidden sm:inline-flex"
-                )}>
-                  Billing
-               </Link>
-              <UserNav />
-            </nav>
+            <Link href="/billing" className={cn(
+              buttonVariants({ variant: "ghost", size: "sm" }),
+              "hidden sm:inline-flex"
+            )}>
+              Billing
+            </Link>
+            <UserNav />
           </div>
         </div>
       </header>
