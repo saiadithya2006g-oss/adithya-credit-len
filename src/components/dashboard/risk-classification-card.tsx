@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckCircle2, AlertTriangle, ShieldQuestion, ShieldAlert, BadgeHelp, ShieldCheck, ShieldX, ShieldOff } from "lucide-react";
+import { ShieldCheck, ShieldQuestion, ShieldAlert, ShieldX } from "lucide-react";
 import type { ReactNode } from "react";
 
 type RiskBand = "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need";
