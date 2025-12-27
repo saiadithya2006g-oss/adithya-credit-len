@@ -42,7 +42,7 @@ export function Header({ userName, beneficiaryId }: HeaderProps) {
         <p className="text-muted-foreground">Beneficiary ID: {beneficiaryId}</p>
       </div>
       <div className="flex items-center space-x-4">
-        <p className="text-sm text-muted-foreground">Data refreshed on {formattedDate}</p>
+        {lastUpdated && <p className="text-sm text-muted-foreground">Data refreshed on {formattedDate}</p>}
         <Button variant="outline" size="icon" onClick={handleRefresh} disabled={isRefreshing}>
           <RefreshCw className={cn("h-4 w-4", isRefreshing && "animate-spin")} />
         </Button>
