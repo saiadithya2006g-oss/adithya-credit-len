@@ -24,7 +24,7 @@ export default function ProfilePage() {
 
     // This is safe because data is loaded before this hook is used.
     const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
-        `avatar_${data?.user.uid}`,
+        data?.user.uid ? `avatar_${data.user.uid}` : 'avatar_null',
         ''
     );
 

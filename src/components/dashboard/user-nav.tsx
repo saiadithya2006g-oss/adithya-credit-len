@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next-intl/client";
+import { usePathname, useRouter } from "next-intl/navigation";
 import { CreditCard, LogOut, LayoutDashboard, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";

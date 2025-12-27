@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next-intl/link';
-import { usePathname } from 'next-intl/client';
+import { usePathname } from 'next-intl/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 
