@@ -124,10 +124,10 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                     render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Business Type</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                                        <Select onValueChange={field.onChange} value={field.value}>
                                             <FormControl>
                                                 <SelectTrigger>
-                                                <SelectValue placeholder="Select business type" />
+                                                    <SelectValue placeholder="Select business type" />
                                                 </SelectTrigger>
                                             </FormControl>
                                             <SelectContent>
