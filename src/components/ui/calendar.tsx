@@ -54,7 +54,7 @@ function Calendar({
         ...classNames,
       }}
       formatters={{
-        formatWeekdayName: (day) => day.toLocaleDateString('en-US', { weekday: 'narrow' })
+        formatWeekdayName: (day) => day.toLocaleDateString('en-US', { weekday: 'narrow' }).charAt(0).toLowerCase()
       }}
       components={{
         IconLeft: ({ className, ...props }) => (
