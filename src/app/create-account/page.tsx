@@ -198,7 +198,7 @@ export default function CreateAccountPage() {
                                             )}
                                             >
                                             {field.value ? (
-                                                format(field.value, "PPP")
+                                                format(field.value, "PPPP")
                                             ) : (
                                                 <span>Pick a date</span>
                                             )}
