@@ -64,6 +64,12 @@ export const testUsers: TestUser[] = [
       { month: "Nov 2024", score: 735 },
       { month: "Dec 2024", score: 742 },
     ],
+    bills: [
+        { billId: 'BILL-001', type: 'Electricity', amount: 1250, dueDate: '2025-07-25', status: 'due' },
+        { billId: 'BILL-002', type: 'Water', amount: 450, dueDate: '2025-07-28', status: 'due' },
+        { billId: 'BILL-003', type: 'Loan EMI', amount: 4500, dueDate: '2025-08-01', status: 'due' },
+        { billId: 'BILL-004', type: 'Internet', amount: 799, dueDate: '2025-07-20', status: 'paid' },
+    ]
   },
   {
     user: {
@@ -117,6 +123,11 @@ export const testUsers: TestUser[] = [
       { month: "Nov 2024", score: 595 },
       { month: "Dec 2024", score: 588 },
     ],
+    bills: [
+        { billId: 'BILL-005', type: 'Loan EMI', amount: 4400, dueDate: '2025-07-05', status: 'overdue' },
+        { billId: 'BILL-006', type: 'Electricity', amount: 980, dueDate: '2025-07-22', status: 'due' },
+        { billId: 'BILL-007', type: 'Mobile Recharge', amount: 599, dueDate: '2025-07-15', status: 'paid' },
+    ]
   },
   {
     user: {
@@ -170,6 +181,10 @@ export const testUsers: TestUser[] = [
       { month: "Nov 2024", score: 800 },
       { month: "Dec 2024", score: 805 },
     ],
+    bills: [
+        { billId: 'BILL-008', type: 'Loan EMI', amount: 6700, dueDate: '2025-08-01', status: 'due' },
+        { billId: 'BILL-009', type: 'Water', amount: 350, dueDate: '2025-07-28', status: 'paid' },
+    ]
   },
   {
     user: {
@@ -212,6 +227,9 @@ export const testUsers: TestUser[] = [
         { month: "Nov 2024", score: 675 },
         { month: "Dec 2024", score: 680 },
     ],
+    bills: [
+        { billId: 'BILL-010', type: 'Electricity', amount: 800, dueDate: '2025-07-24', status: 'due' },
+    ]
   }
 ];
 
@@ -226,7 +244,13 @@ export const getTestUser = (email: string) => {
     if (typeof window !== 'undefined') {
         const storedUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
         const storedUser = storedUsers.find((u: TestUser) => u.user.email === email);
-        if(storedUser) return storedUser;
+        if(storedUser) {
+            // Add default empty bills array if it doesn't exist
+            if (!storedUser.bills) {
+                storedUser.bills = [];
+            }
+            return storedUser;
+        }
     }
 
     return undefined;

@@ -1,3 +1,4 @@
+
 export type User = {
   uid: string;
   email: string;
@@ -49,10 +50,20 @@ export type ScoreHistory = {
   score: number;
 };
 
+export type Bill = {
+  billId: string;
+  type: "Electricity" | "Water" | "Internet" | "Loan EMI" | "Mobile Recharge";
+  amount: number;
+  dueDate: string;
+  status: "paid" | "due" | "overdue";
+};
+
+
 export type TestUser = {
   user: User;
   beneficiary: Beneficiary;
   creditScore: CreditScore;
   loans: Loan[];
   scoreHistory: ScoreHistory[];
+  bills: Bill[];
 };

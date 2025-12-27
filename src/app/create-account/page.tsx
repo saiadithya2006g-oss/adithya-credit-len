@@ -96,6 +96,7 @@ export default function CreateAccountPage() {
             },
             loans: [],
             scoreHistory: [],
+            bills: [],
         };
         newUser.beneficiary.userId = newUser.user.uid;
 
