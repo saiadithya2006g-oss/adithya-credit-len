@@ -3,6 +3,7 @@ export type User = {
   email: string;
   fullName: string;
   phoneNumber: string;
+  dateOfBirth?: string; // Can be optional
   createdAt: string;
   profileAvatar: string;
   age?: number;
