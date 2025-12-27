@@ -56,7 +56,11 @@ export function LoginForm() {
     setTimeout(() => {
       const user = getTestUser(values.email);
 
-      if (user && values.password === values.email) {
+      const isValidPassword = 
+        (user && user.user.email === 'sar@example.com' && values.password === '12345678') ||
+        (user && user.user.email !== 'sar@example.com' && values.password === values.email);
+
+      if (user && isValidPassword) {
         toast({
           title: "Login Successful",
           description: `Welcome back, ${user.user.fullName}!`,

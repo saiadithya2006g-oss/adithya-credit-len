@@ -170,6 +170,48 @@ export const testUsers: TestUser[] = [
       { month: "Dec 2024", score: 805 },
     ],
   },
+  {
+    user: {
+      uid: "user_004",
+      email: "sar@example.com",
+      fullName: "Sar Khan",
+      phoneNumber: "+91-7654321099",
+      dateOfBirth: "1990-01-01",
+      createdAt: "2024-01-01T09:15:00Z",
+      profileAvatar: "4",
+    },
+    beneficiary: {
+      beneficiaryId: "NBCFDC-2025-004",
+      userId: "user_004",
+      businessType: "vegetable_vendor",
+      businessName: "Sar's Fresh Vegetables",
+      yearsInBusiness: 3,
+      address: {
+        street: "90 Farm Market, Azadpur",
+        city: "Delhi",
+        state: "DL",
+        postalCode: "110033",
+        country: "India",
+      },
+    },
+    creditScore: {
+      scoreId: "SCORE-2025-004",
+      compositeScore: 680,
+      repaymentScore: 70,
+      incomeScore: 80,
+      loanUtilizationScore: 75,
+      riskBand: "low_risk_low_need",
+      scoreDate: "2025-12-20T00:00:00Z",
+    },
+    loans: [],
+    scoreHistory: [
+        { month: "Aug 2024", score: 650 },
+        { month: "Sep 2024", score: 660 },
+        { month: "Oct 2024", score: 665 },
+        { month: "Nov 2024", score: 675 },
+        { month: "Dec 2024", score: 680 },
+    ],
+  }
 ];
 
 export const getTestUser = (email: string) => {
