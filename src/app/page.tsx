@@ -21,7 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getTestUser, testUsers } from "@/lib/data";
+import { getTestUser, testUsers, addTestUser } from "@/lib/data";
 import { useAuth } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import type { TestUser } from "@/lib/definitions";
@@ -50,6 +50,14 @@ const LoginForm = () => {
   });
 
   const handleGoogleSignIn = async () => {
+    if (!auth) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Error",
+            description: "Firebase Auth is not initialized. Please try again later.",
+        });
+        return;
+    }
     const provider = new GoogleAuthProvider();
     try {
         const result = await signInWithPopup(auth, provider);
@@ -90,10 +98,7 @@ const LoginForm = () => {
                     bills: [],
                 };
                 
-                const existingUsersStr = localStorage.getItem('testUsers');
-                const existingUsers = existingUsersStr ? JSON.parse(existingUsersStr) : testUsers;
-                const updatedUsers = [...existingUsers, newUser];
-                localStorage.setItem('testUsers', JSON.stringify(updatedUsers));
+                addTestUser(newUser);
             }
             
             localStorage.setItem("loggedInUser", user.email);
@@ -103,12 +108,16 @@ const LoginForm = () => {
             });
             router.push('/dashboard');
         }
-    } catch (error) {
+    } catch (error: any) {
         console.error("Google Sign-In Error:", error);
+        let description = "Could not sign in with Google. Please try again.";
+        if (error.code === 'auth/operation-not-allowed') {
+            description = "Google Sign-In is not enabled for this project. Please contact support.";
+        }
         toast({
             variant: "destructive",
             title: "Google Sign-In Failed",
-            description: "Could not sign in with Google. Please try again.",
+            description: description,
         });
     }
   }
@@ -116,16 +125,17 @@ const LoginForm = () => {
   function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
     
-    const defaultCredentials: Record<string, string> = {
-        "rajesh.kumar@test.com": "rajesh.kumar@test.com",
-        "priya.sharma@test.com": "priya.sharma@test.com",
-        "amit.patel@test.com": "amit.patel@test.com",
-        "sar@example.com": "12345678",
+    // Default passwords for the new set of users
+    const credentials: Record<string, string> = {
+        "ravi.kumar@test.com": "password123",
+        "sita.devi@test.com": "password123",
+        "ramesh.naik@test.com": "password123",
+        "anil.sharma@test.com": "password123",
+        "lakshmi.bai@test.com": "password123",
     };
 
     const dynamicCredentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
-    
-    const allCredentials = { ...defaultCredentials, ...dynamicCredentials };
+    const allCredentials = { ...credentials, ...dynamicCredentials };
     
     const userExists = getTestUser(values.email);
     const expectedPassword = allCredentials[values.email];
@@ -295,5 +305,3 @@ export default function Home() {
     </main>
   );
 }
-
-    

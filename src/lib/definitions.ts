@@ -6,13 +6,16 @@ export type User = {
   phoneNumber: string;
   createdAt: string;
   profileAvatar: string;
+  age?: number;
+  occupation?: string;
+  annualIncome?: number;
 };
 
 export type Beneficiary = {
   beneficiaryId: string;
   userId: string;
   businessType: string;
-  businessName: string;
+  businessName:string;
   yearsInBusiness: number;
   address: {
     street: string;
@@ -29,7 +32,7 @@ export type CreditScore = {
   repaymentScore: number;
   incomeScore: number;
   loanUtilizationScore: number;
-  riskBand: "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need";
+  riskBand: "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need" | "medium_risk" | "very_high_risk";
   scoreDate: string;
 };
 

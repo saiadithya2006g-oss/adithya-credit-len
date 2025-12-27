@@ -71,7 +71,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="mt-8 grid gap-8 lg:grid-cols-2">
-                 <RiskClassificationCard currentRiskBand={creditScore.riskBand} />
+                 <RiskClassificationCard currentRiskBand={creditScore.riskBand} score={creditScore.compositeScore}/>
                  <IncomeAssessmentCard />
             </div>
 
