@@ -127,7 +127,7 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                                         <FormControl>
                                             <SelectTrigger>
-                                            <SelectValue placeholder="Select a verified email to display" />
+                                            <SelectValue placeholder="Select your business type" />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
