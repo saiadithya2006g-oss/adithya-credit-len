@@ -132,6 +132,7 @@ const LoginForm = () => {
         "ramesh.naik@test.com": "password123",
         "anil.sharma@test.com": "password123",
         "lakshmi.bai@test.com": "password123",
+        "sar.khan@test.com": "password123",
     };
 
     const dynamicCredentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
@@ -182,7 +183,14 @@ const LoginForm = () => {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                 <div className="flex items-center justify-between">
+                    <FormLabel>Password</FormLabel>
+                    <Link href="/forgot-password"
+                        className="text-sm font-medium text-primary hover:underline"
+                    >
+                        Forgot password?
+                    </Link>
+                </div>
                 <div className="relative">
                   <FormControl>
                     <Input type={showPassword ? "text" : "password"} placeholder="********" {...field} />
