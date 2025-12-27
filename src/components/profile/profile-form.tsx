@@ -122,22 +122,22 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                     control={form.control}
                                     name="businessType"
                                     render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Business Type</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl>
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select your business type" />
-                                                </SelectTrigger>
-                                            </FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="small_retail">Small Retail</SelectItem>
-                                                <SelectItem value="tailoring_services">Tailoring Services</SelectItem>
-                                                <SelectItem value="vegetable_vendor">Vegetable Vendor</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
+                                        <FormItem>
+                                            <FormLabel>Business Type</FormLabel>
+                                            <Select onValueChange={field.onChange} value={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Select your business type" />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    <SelectItem value="small_retail">Small Retail</SelectItem>
+                                                    <SelectItem value="tailoring_services">Tailoring Services</SelectItem>
+                                                    <SelectItem value="vegetable_vendor">Vegetable Vendor</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
                                     )}
                                 />
                                  <FormField control={form.control} name="businessName" render={({ field }) => (
