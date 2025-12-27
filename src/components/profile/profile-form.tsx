@@ -146,21 +146,12 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                                 <Button
                                 variant={"outline"}
                                 className={cn(
-                                    "w-full pl-3 text-left font-normal h-auto",
+                                    "w-full pl-3 text-left font-normal",
                                     !field.value && "text-muted-foreground"
                                 )}
                                 >
                                 {field.value ? (
-                                    <div className="flex items-center gap-4 p-2">
-                                        <div className="text-center">
-                                            <div className="text-xs text-muted-foreground">{format(field.value, "EEE")}</div>
-                                            <div className="text-2xl font-bold">{format(field.value, "dd")}</div>
-                                        </div>
-                                        <div className="flex flex-col">
-                                            <span className="text-sm">{format(field.value, "MMMM")}</span>
-                                            <span className="text-xs text-muted-foreground">{format(field.value, "yyyy")}</span>
-                                        </div>
-                                    </div>
+                                    format(field.value, "PPP")
                                 ) : (
                                     <span>Pick a date</span>
                                 )}
