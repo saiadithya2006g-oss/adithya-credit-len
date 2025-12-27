@@ -21,7 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getTestUser } from "@/lib/data";
+import { getTestUser, testUsers } from "@/lib/data";
 import { useAuth } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import type { TestUser } from "@/lib/definitions";
@@ -90,7 +90,8 @@ const LoginForm = () => {
                     bills: [],
                 };
                 
-                const existingUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
+                const existingUsersStr = localStorage.getItem('testUsers');
+                const existingUsers = existingUsersStr ? JSON.parse(existingUsersStr) : testUsers;
                 const updatedUsers = [...existingUsers, newUser];
                 localStorage.setItem('testUsers', JSON.stringify(updatedUsers));
             }
@@ -294,3 +295,5 @@ export default function Home() {
     </main>
   );
 }
+
+    
