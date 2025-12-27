@@ -8,15 +8,18 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTestUser } from "@/lib/data";
 import { Camera } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from "next/navigation";
+import { PhotoGalleryModal } from "@/components/profile/photo-gallery-modal";
 
 
 export default function ProfilePage() {
     const router = useRouter();
     const [data, setData] = useState<TestUser | undefined>(undefined);
     const [loading, setLoading] = useState(true);
+    const [avatarSrc, setAvatarSrc] = useState<string>('');
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
         const loggedInUserEmail = localStorage.getItem("loggedInUser");
@@ -24,6 +27,13 @@ export default function ProfilePage() {
             const testUserData = getTestUser(loggedInUserEmail);
             if (testUserData) {
                 setData(testUserData);
+                // Check for custom avatar in localStorage first
+                const customAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
+                if (customAvatar) {
+                    setAvatarSrc(customAvatar);
+                } else {
+                    setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/96/96`);
+                }
             } else {
                  router.push('/');
             }
@@ -32,6 +42,35 @@ export default function ProfilePage() {
         }
         setLoading(false);
     }, [router]);
+
+    const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file && data) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const newAvatarSrc = e.target?.result as string;
+                setAvatarSrc(newAvatarSrc);
+                // Save to local storage for persistence
+                localStorage.setItem(`avatar_${data.user.uid}`, newAvatarSrc);
+                 // Also add to gallery
+                const gallery = JSON.parse(localStorage.getItem(`gallery_${data.user.uid}`) || '[]');
+                gallery.unshift(newAvatarSrc); // Add to the beginning
+                localStorage.setItem(`gallery_${data.user.uid}`, JSON.stringify(gallery.slice(0, 12))); // Keep only latest 12
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleCameraClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const onSelectFromGallery = (imageSrc: string) => {
+        setAvatarSrc(imageSrc);
+        if(data) {
+            localStorage.setItem(`avatar_${data.user.uid}`, imageSrc);
+        }
+    }
 
     if (loading) {
         return (
@@ -64,12 +103,27 @@ export default function ProfilePage() {
                     <Card>
                         <CardHeader className="items-center text-center">
                             <div className="relative">
-                                <Avatar className="h-24 w-24 border-4 border-background shadow-md">
-                                    <AvatarImage src={`https://picsum.photos/seed/${user.profileAvatar}/96/96`} alt={user.fullName} data-ai-hint="profile avatar" />
-                                    <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{userInitials}</AvatarFallback>
-                                </Avatar>
-                                <Button size="icon" variant="outline" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full">
+                                <PhotoGalleryModal 
+                                    userId={user.uid} 
+                                    currentAvatar={avatarSrc} 
+                                    onSelect={onSelectFromGallery}
+                                >
+                                    <Avatar className="h-24 w-24 border-4 border-background shadow-md cursor-pointer hover:opacity-80 transition-opacity">
+                                        <AvatarImage src={avatarSrc} alt={user.fullName} data-ai-hint="profile avatar" />
+                                        <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{userInitials}</AvatarFallback>
+                                    </Avatar>
+                                </PhotoGalleryModal>
+
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    onChange={handleAvatarChange}
+                                    className="hidden"
+                                    accept="image/*"
+                                />
+                                <Button size="icon" variant="outline" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full" onClick={handleCameraClick}>
                                     <Camera className="h-4 w-4" />
+                                    <span className="sr-only">Change profile photo</span>
                                 </Button>
                             </div>
                             <CardTitle className="mt-4">{user.fullName}</CardTitle>
