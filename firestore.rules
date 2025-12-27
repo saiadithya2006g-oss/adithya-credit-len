@@ -1,0 +1,190 @@
+/**
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. All sensitive data, such
+ * as beneficiary information, loans, and credit scores, is nested within a
+ * user-specific data tree. This ensures that users can only access data that
+ * directly belongs to them, providing a strong security foundation.
+ *
+ * Data Structure:
+ * All user-centric data is organized hierarchically under the /users/{userId} path.
+ * For example, a user's loans are stored at:
+ * /users/{userId}/beneficiaries/{beneficiaryId}/loans/{loanId}.
+ * This structure makes ownership clear from the path itself, simplifying rules.
+ * A top-level /auditLogs collection exists for immutable, write-only logging.
+ *
+ * Key Security Decisions:
+ * - Strict Ownership: Access to any document within the /users/{userId}/...
+ *   tree is granted only if the requester's authenticated UID matches the {userId}
+ *   in the path.
+ * - No User Enumeration: Listing documents from the top-level /users collection
+ *   is explicitly forbidden to protect user privacy.
+ * - Immutable Logs: The /auditLogs collection is write-only. Once a log is
+ *   created, it cannot be read, updated, or deleted through client-side SDKs,
+ *   ensuring data integrity.
+ * - Admin Roles: While the User schema includes a 'roles' field, this ruleset
+ *   does not yet implement admin-level overrides. The current focus is on
+ *   enforcing the base user-level security model.
+ *
+ * Denormalization for Authorization:
+ * The data model primarily uses path-based authorization, which is highly
+ * performant as it avoids extra 'get()' calls. For example, securing a loan
+ * document at /users/{userId}/.../loans/{loanId} only requires checking the
+ * {userId} from the path against the user's auth token. Additionally, rules
+ * enforce that documents contain internal ID fields (e.g., 'userId' in a
+ * Beneficiary document) that match the IDs in the path, ensuring relational
+ * integrity on write operations.
+ *
+ * Structural Segregation:
+ * User-private data (/users) is structurally separated from system-wide data
+ * (/auditLogs). This clear separation allows for distinct and simple security
+ * policies for each collection.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    //-------------------------------------------------------------------------
+    // Helper Functions
+    //-------------------------------------------------------------------------
+
+    /**
+     * Checks if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * This is the primary function for enforcing data ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Checks for ownership on an existing document. Used for update and delete
+     * operations to prevent acting on non-existent data.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    //-------------------------------------------------------------------------
+    // User Profile Rules
+    //-------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to a user's own profile document.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own profile document for the first time.
+     * @deny (list) Any user attempting to list all documents in the /users collection.
+     * @principle Restricts access to a user's own data tree and prevents user enumeration.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+
+      //-----------------------------------------------------------------------
+      // Beneficiary & Subcollection Rules
+      //-----------------------------------------------------------------------
+
+      /**
+       * @description Secures beneficiary data, which is owned by the parent user.
+       * @path /users/{userId}/beneficiaries/{beneficiaryId}
+       * @allow (create) An owner creating a beneficiary document under their own user profile.
+       * @deny (get) A different user trying to read another user's beneficiary data.
+       * @principle Enforces document ownership via hierarchical data paths.
+       */
+      match /beneficiaries/{beneficiaryId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && request.resource.data.userId == userId;
+        allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+        allow delete: if isExistingOwner(userId);
+
+        /**
+         * @description Secures loan documents, owned by the parent user.
+         * @path /users/{userId}/beneficiaries/{beneficiaryId}/loans/{loanId}
+         * @allow (list) An owner listing all loans for one of their beneficiaries.
+         * @deny (update) An owner trying to change the beneficiaryId of an existing loan.
+         * @principle Enforces document ownership and relational integrity with parent documents.
+         */
+        match /loans/{loanId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.beneficiaryId == beneficiaryId;
+          allow update: if isExistingOwner(userId) && request.resource.data.beneficiaryId == resource.data.beneficiaryId;
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Secures credit score documents, owned by the parent user.
+         * @path /users/{userId}/beneficiaries/{beneficiaryId}/creditScores/{creditScoreId}
+         * @allow (get) An owner reading a credit score for one of their beneficiaries.
+         * @deny (create) A different user trying to create a credit score under another user's beneficiary.
+         * @principle Enforces document ownership and relational integrity with parent documents.
+         */
+        match /creditScores/{creditScoreId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.beneficiaryId == beneficiaryId;
+          allow update: if isExistingOwner(userId) && request.resource.data.beneficiaryId == resource.data.beneficiaryId;
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Secures loan application documents, owned by the parent user.
+         * @path /users/{userId}/beneficiaries/{beneficiaryId}/loanApplications/{loanApplicationId}
+         * @allow (create) An owner creating a loan application for one of their beneficiaries.
+         * @deny (delete) A different user trying to delete a loan application.
+         * @principle Enforces document ownership and relational integrity with parent documents.
+         */
+        match /loanApplications/{loanApplicationId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.beneficiaryId == beneficiaryId;
+          allow update: if isExistingOwner(userId) && request.resource.data.beneficiaryId == resource.data.beneficiaryId;
+          allow delete: if isExistingOwner(userId);
+        }
+
+        /**
+         * @description Secures consumption data documents, owned by the parent user.
+         * @path /users/{userId}/beneficiaries/{beneficiaryId}/consumptionData/{consumptionDataId}
+         * @allow (create) An owner uploading consumption data for one of their beneficiaries.
+         * @deny (update) An owner trying to re-assign existing data to a new beneficiary.
+         * @principle Enforces document ownership and relational integrity with parent documents.
+         */
+        match /consumptionData/{consumptionDataId} {
+          allow get: if isOwner(userId);
+          allow list: if isOwner(userId);
+          allow create: if isOwner(userId) && request.resource.data.beneficiaryId == beneficiaryId;
+          allow update: if isExistingOwner(userId) && request.resource.data.beneficiaryId == resource.data.beneficiaryId;
+          allow delete: if isExistingOwner(userId);
+        }
+      }
+    }
+
+    //-------------------------------------------------------------------------
+    // Audit Log Rules
+    //-------------------------------------------------------------------------
+
+    /**
+     * @description Controls access to audit logs, making them write-only.
+     * @path /auditLogs/{auditLogId}
+     * @allow (create) Any authenticated user creating a log entry linked to their own userId.
+     * @deny (get, list, update, delete) All users are denied from reading or modifying any log entry.
+     * @principle Enforces immutability for critical audit trails. Data is write-once.
+     */
+    match /auditLogs/{auditLogId} {
+      allow get: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}

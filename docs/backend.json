@@ -1,0 +1,854 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the NBCFDC Credit Lens platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "Date of birth of the user.",
+          "format": "date"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the user account was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Date and time when the user account was last updated.",
+          "format": "date-time"
+        },
+        "accountStatus": {
+          "type": "string",
+          "description": "Status of the user account (e.g., active, inactive)."
+        },
+        "profileAvatar": {
+          "type": "string",
+          "description": "URL of the user's profile avatar image.",
+          "format": "uri"
+        },
+        "roles": {
+          "type": "array",
+          "description": "Roles assigned to the user (e.g., beneficiary, admin).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "twoFactorEnabled": {
+          "type": "boolean",
+          "description": "Indicates whether two-factor authentication is enabled for the user."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "fullName",
+        "createdAt",
+        "accountStatus"
+      ]
+    },
+    "Beneficiary": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Beneficiary",
+      "type": "object",
+      "description": "Represents a beneficiary of the NBCFDC loan program.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Beneficiary entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:1 Beneficiary)"
+        },
+        "businessType": {
+          "type": "string",
+          "description": "Type of business the beneficiary is involved in."
+        },
+        "businessName": {
+          "type": "string",
+          "description": "Name of the beneficiary's business."
+        },
+        "yearsInBusiness": {
+          "type": "number",
+          "description": "Number of years the beneficiary has been in business."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the beneficiary."
+        },
+        "bankDetails": {
+          "type": "string",
+          "description": "Bank details of the beneficiary."
+        },
+        "consumptionData": {
+          "type": "string",
+          "description": "Consumption data related to the beneficiary."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the beneficiary record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Date and time when the beneficiary record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "businessType",
+        "businessName",
+        "yearsInBusiness",
+        "address",
+        "bankDetails",
+        "consumptionData",
+        "createdAt"
+      ]
+    },
+    "Loan": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Loan",
+      "type": "object",
+      "description": "Represents a loan taken by a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Loan entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to Beneficiary. (Relationship: Beneficiary 1:N Loan)"
+        },
+        "loanAmount": {
+          "type": "number",
+          "description": "Amount of the loan."
+        },
+        "disbursementDate": {
+          "type": "string",
+          "description": "Date when the loan was disbursed.",
+          "format": "date"
+        },
+        "loanTenure": {
+          "type": "number",
+          "description": "Tenure of the loan in months."
+        },
+        "repaymentStatus": {
+          "type": "string",
+          "description": "Current repayment status of the loan (e.g., active, closed, defaulted)."
+        },
+        "emiAmount": {
+          "type": "number",
+          "description": "Equated monthly installment (EMI) amount."
+        },
+        "repaymentHistory": {
+          "type": "array",
+          "description": "History of repayments made for the loan.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "businessActivityDetails": {
+          "type": "string",
+          "description": "Details about the business activity for which the loan was taken."
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "loanAmount",
+        "disbursementDate",
+        "loanTenure",
+        "repaymentStatus",
+        "emiAmount"
+      ]
+    },
+    "CreditScore": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CreditScore",
+      "type": "object",
+      "description": "Represents the credit score of a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the CreditScore entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to Beneficiary. (Relationship: Beneficiary 1:1 CreditScore)"
+        },
+        "scoreDate": {
+          "type": "string",
+          "description": "Date when the credit score was calculated.",
+          "format": "date-time"
+        },
+        "repaymentScore": {
+          "type": "number",
+          "description": "Score based on repayment history (0-100)."
+        },
+        "incomeScore": {
+          "type": "number",
+          "description": "Score based on income level (0-100)."
+        },
+        "loanUtilizationScore": {
+          "type": "number",
+          "description": "Score based on loan utilization (0-100)."
+        },
+        "compositeScore": {
+          "type": "number",
+          "description": "Overall composite credit score (0-850)."
+        },
+        "riskBand": {
+          "type": "string",
+          "description": "Risk band classification based on the composite score."
+        },
+        "riskBands": {
+          "type": "string",
+          "description": "Details of various risk bands and their corresponding score ranges and recommendations."
+        },
+        "scoringBreakdown": {
+          "type": "string",
+          "description": "Detailed breakdown of factors contributing to the credit score."
+        },
+        "consumptionMetrics": {
+          "type": "string",
+          "description": "Metrics derived from consumption data used in credit scoring."
+        },
+        "nextReviewDate": {
+          "type": "string",
+          "description": "Date for the next credit score review.",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Date and time when the credit score record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Date and time when the credit score record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "scoreDate",
+        "repaymentScore",
+        "incomeScore",
+        "loanUtilizationScore",
+        "compositeScore",
+        "riskBand"
+      ]
+    },
+    "LoanApplication": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "LoanApplication",
+      "type": "object",
+      "description": "Represents a loan application submitted by a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the LoanApplication entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to Beneficiary. (Relationship: Beneficiary 1:N LoanApplication)"
+        },
+        "requestedAmount": {
+          "type": "number",
+          "description": "Amount requested in the loan application."
+        },
+        "applicationDate": {
+          "type": "string",
+          "description": "Date when the loan application was submitted.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the loan application (e.g., pending, approved, rejected)."
+        },
+        "approvalReason": {
+          "type": "string",
+          "description": "Reason for approval or rejection of the loan application."
+        },
+        "creditScoreAtApplication": {
+          "type": "number",
+          "description": "Credit score of the beneficiary at the time of application."
+        },
+        "riskBandAtApplication": {
+          "type": "string",
+          "description": "Risk band of the beneficiary at the time of application."
+        },
+        "processingTime": {
+          "type": "number",
+          "description": "Time taken to process the loan application (in minutes)."
+        },
+        "approvedBy": {
+          "type": "string",
+          "description": "Identifier of the admin user who approved the loan application."
+        },
+        "approvalDate": {
+          "type": "string",
+          "description": "Date when the loan application was approved.",
+          "format": "date-time"
+        },
+        "comments": {
+          "type": "string",
+          "description": "Any comments related to the loan application."
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "requestedAmount",
+        "applicationDate",
+        "status"
+      ]
+    },
+    "ConsumptionData": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConsumptionData",
+      "type": "object",
+      "description": "Represents consumption data uploaded by a beneficiary.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the ConsumptionData entity."
+        },
+        "beneficiaryId": {
+          "type": "string",
+          "description": "Reference to Beneficiary. (Relationship: Beneficiary 1:N ConsumptionData)"
+        },
+        "dataType": {
+          "type": "string",
+          "description": "Type of consumption data (e.g., electricity, mobile_recharge, utility_bill)."
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "Date when the consumption data was uploaded.",
+          "format": "date-time"
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL of the uploaded consumption data file.",
+          "format": "uri"
+        },
+        "metadata": {
+          "type": "string",
+          "description": "Metadata associated with the consumption data."
+        },
+        "verificationStatus": {
+          "type": "string",
+          "description": "Verification status of the consumption data (e.g., pending, verified, rejected)."
+        },
+        "verifiedBy": {
+          "type": "string",
+          "description": "Identifier of the admin user who verified the consumption data."
+        },
+        "verificationDate": {
+          "type": "string",
+          "description": "Date when the consumption data was verified.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "beneficiaryId",
+        "dataType",
+        "uploadDate",
+        "fileUrl"
+      ]
+    },
+    "AuditLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLog",
+      "type": "object",
+      "description": "Represents an audit log entry for tracking actions performed on the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AuditLog entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N AuditLog)"
+        },
+        "action": {
+          "type": "string",
+          "description": "Action performed (e.g., score_updated, profile_updated)."
+        },
+        "entityType": {
+          "type": "string",
+          "description": "Type of entity affected by the action (e.g., creditScore, beneficiary)."
+        },
+        "entityId": {
+          "type": "string",
+          "description": "Identifier of the entity affected by the action."
+        },
+        "changes": {
+          "type": "string",
+          "description": "Details of the changes made during the action."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Date and time when the action was performed.",
+          "format": "date-time"
+        },
+        "ipAddress": {
+          "type": "string",
+          "description": "IP address from which the action was performed."
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "User agent of the client from which the action was performed."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "action",
+        "entityType",
+        "entityId",
+        "timestamp"
+      ]
+    },
+    "Address": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Address",
+      "type": "object",
+      "description": "Represents the address details of a beneficiary.",
+      "properties": {
+        "street": {
+          "type": "string",
+          "description": "Street address."
+        },
+        "city": {
+          "type": "string",
+          "description": "City."
+        },
+        "state": {
+          "type": "string",
+          "description": "State."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Postal code."
+        },
+        "country": {
+          "type": "string",
+          "description": "Country."
+        }
+      },
+      "required": [
+        "street",
+        "city",
+        "state",
+        "postalCode",
+        "country"
+      ]
+    },
+    "BankDetails": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BankDetails",
+      "type": "object",
+      "description": "Represents the bank account details of a beneficiary.",
+      "properties": {
+        "bankName": {
+          "type": "string",
+          "description": "Name of the bank."
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "Bank account number."
+        },
+        "ifscCode": {
+          "type": "string",
+          "description": "IFSC code of the bank branch."
+        },
+        "accountHolderName": {
+          "type": "string",
+          "description": "Name of the account holder."
+        }
+      },
+      "required": [
+        "bankName",
+        "accountNumber",
+        "ifscCode",
+        "accountHolderName"
+      ]
+    },
+    "RepaymentHistoryItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RepaymentHistoryItem",
+      "type": "object",
+      "description": "Represents a single repayment record in the loan repayment history.",
+      "properties": {
+        "dueDate": {
+          "type": "string",
+          "description": "Due date for the repayment.",
+          "format": "date"
+        },
+        "amountDue": {
+          "type": "number",
+          "description": "Amount due for the repayment."
+        },
+        "amountPaid": {
+          "type": "number",
+          "description": "Amount paid for the repayment."
+        },
+        "paidDate": {
+          "type": "string",
+          "description": "Date when the repayment was made.",
+          "format": "date"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the repayment (e.g., paid_ontime, delayed, overdue)."
+        }
+      },
+      "required": [
+        "dueDate",
+        "amountDue",
+        "amountPaid",
+        "status"
+      ]
+    },
+    "BusinessActivityDetails": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "BusinessActivityDetails",
+      "type": "object",
+      "description": "Represents details about the business activity for which the loan was taken.",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "Description of the business activity."
+        },
+        "monthlyRevenue": {
+          "type": "number",
+          "description": "Monthly revenue generated by the business activity."
+        },
+        "monthlyExpenses": {
+          "type": "number",
+          "description": "Monthly expenses incurred by the business activity."
+        }
+      },
+      "required": [
+        "description",
+        "monthlyRevenue",
+        "monthlyExpenses"
+      ]
+    },
+    "RiskBandDetails": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "RiskBandDetails",
+      "type": "object",
+      "description": "Represents details about a specific risk band.",
+      "properties": {
+        "scoreRange": {
+          "type": "string",
+          "description": "Score range for the risk band."
+        },
+        "recommendation": {
+          "type": "string",
+          "description": "Recommendation associated with the risk band."
+        }
+      },
+      "required": [
+        "scoreRange",
+        "recommendation"
+      ]
+    },
+    "ScoringBreakdown": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ScoringBreakdown",
+      "type": "object",
+      "description": "Represents a detailed breakdown of factors contributing to the credit score.",
+      "properties": {
+        "onTimePaymentRate": {
+          "type": "number",
+          "description": "Rate of on-time payments."
+        },
+        "loanUtilizationRatio": {
+          "type": "number",
+          "description": "Loan utilization ratio."
+        },
+        "estimatedIncomeCategory": {
+          "type": "string",
+          "description": "Estimated income category of the beneficiary."
+        },
+        "creditHistoryLength": {
+          "type": "number",
+          "description": "Length of the credit history in months."
+        }
+      },
+      "required": [
+        "onTimePaymentRate",
+        "loanUtilizationRatio",
+        "estimatedIncomeCategory",
+        "creditHistoryLength"
+      ]
+    },
+    "ConsumptionMetrics": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConsumptionMetrics",
+      "type": "object",
+      "description": "Represents metrics derived from consumption data used in credit scoring.",
+      "properties": {
+        "averageElectricityUsage": {
+          "type": "number",
+          "description": "Average electricity usage in units."
+        },
+        "mobileRechargeFrequency": {
+          "type": "number",
+          "description": "Mobile recharge frequency per month."
+        },
+        "averageRechargeAmount": {
+          "type": "number",
+          "description": "Average mobile recharge amount."
+        },
+        "utilityBillPaymentRate": {
+          "type": "number",
+          "description": "Utility bill payment rate."
+        }
+      },
+      "required": [
+        "averageElectricityUsage",
+        "mobileRechargeFrequency",
+        "averageRechargeAmount",
+        "utilityBillPaymentRate"
+      ]
+    },
+    "ConsumptionMetadata": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "ConsumptionMetadata",
+      "type": "object",
+      "description": "Represents metadata associated with consumption data.",
+      "properties": {
+        "month": {
+          "type": "string",
+          "description": "Month of the consumption data."
+        },
+        "year": {
+          "type": "number",
+          "description": "Year of the consumption data."
+        },
+        "value": {
+          "type": "number",
+          "description": "Value of the consumption data (e.g., units for electricity)."
+        },
+        "provider": {
+          "type": "string",
+          "description": "Provider of the consumption data (e.g., electricity provider)."
+        }
+      },
+      "required": [
+        "month",
+        "year",
+        "value"
+      ]
+    },
+    "AuditLogChanges": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AuditLogChanges",
+      "type": "object",
+      "description": "Represents details of the changes made during an audit log action.",
+      "properties": {
+        "oldScore": {
+          "type": "number",
+          "description": "Old credit score value."
+        },
+        "newScore": {
+          "type": "number",
+          "description": "New credit score value."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Reason for the change in credit score."
+        }
+      },
+      "required": []
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profile information. Includes denormalized 'roles' array for authorization.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/beneficiaries/{beneficiaryId}",
+        "definition": {
+          "entityName": "Beneficiary",
+          "schema": {
+            "$ref": "#/backend/entities/Beneficiary"
+          },
+          "description": "Stores beneficiary information, linked to a specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "beneficiaryId",
+              "description": "The unique identifier for the beneficiary."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/beneficiaries/{beneficiaryId}/loans/{loanId}",
+        "definition": {
+          "entityName": "Loan",
+          "schema": {
+            "$ref": "#/backend/entities/Loan"
+          },
+          "description": "Stores loan information for a beneficiary.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "beneficiaryId",
+              "description": "The unique identifier for the beneficiary."
+            },
+            {
+              "name": "loanId",
+              "description": "The unique identifier for the loan."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/beneficiaries/{beneficiaryId}/creditScores/{creditScoreId}",
+        "definition": {
+          "entityName": "CreditScore",
+          "schema": {
+            "$ref": "#/backend/entities/CreditScore"
+          },
+          "description": "Stores credit score information for a beneficiary.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "beneficiaryId",
+              "description": "The unique identifier for the beneficiary."
+            },
+            {
+              "name": "creditScoreId",
+              "description": "The unique identifier for the credit score."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/beneficiaries/{beneficiaryId}/loanApplications/{loanApplicationId}",
+        "definition": {
+          "entityName": "LoanApplication",
+          "schema": {
+            "$ref": "#/backend/entities/LoanApplication"
+          },
+          "description": "Stores loan application information for a beneficiary.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "beneficiaryId",
+              "description": "The unique identifier for the beneficiary."
+            },
+            {
+              "name": "loanApplicationId",
+              "description": "The unique identifier for the loan application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/beneficiaries/{beneficiaryId}/consumptionData/{consumptionDataId}",
+        "definition": {
+          "entityName": "ConsumptionData",
+          "schema": {
+            "$ref": "#/backend/entities/ConsumptionData"
+          },
+          "description": "Stores consumption data for a beneficiary.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "beneficiaryId",
+              "description": "The unique identifier for the beneficiary."
+            },
+            {
+              "name": "consumptionDataId",
+              "description": "The unique identifier for the consumption data."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/auditLogs/{auditLogId}",
+        "definition": {
+          "entityName": "AuditLog",
+          "schema": {
+            "$ref": "#/backend/entities/AuditLog"
+          },
+          "description": "Stores audit log entries for tracking actions performed on the platform.",
+          "params": [
+            {
+              "name": "auditLogId",
+              "description": "The unique identifier for the audit log."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to support a secure and scalable credit scoring dashboard application for NBCFDC, adhering to the core design principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are Not Filters). It incorporates denormalization, structural segregation, and access modeling to optimize security and performance.\n\n1.  **Authorization Independence:**\n\n*   Beneficiary-owned data (loans, credit scores, loan applications, consumption data) is stored under `/users/{userId}`, ensuring that access control can be enforced based on `request.auth.uid` without needing to read parent documents. This is achieved through path-based ownership.  Specifically, the `beneficiaryId` is used to associate loan, credit score, loan application, and consumption data with a given beneficiary, and the path to the beneficiary is `users/{userId}/beneficiaries/{beneficiaryId}`.  This path enables atomic operations (transactions/batches) as security rules don't require `get()` calls to parent documents.\n\n2.  **Clarity of Intent:**\n\n*   The structure explicitly defines ownership through hierarchical paths (`/users/{userId}/beneficiaries/{beneficiaryId}`).\n*   Each document type (User, Beneficiary, Loan, CreditScore, LoanApplication, ConsumptionData, AuditLog) has its own collection (or subcollection), which clarifies the data structure and simplifies security rules.\n\n3.  **DBAC (Database-Based Access Control):**\n\n*   User roles (`beneficiary`, `admin`) are stored directly within the `users` document in the `roles` field. Security rules use the `roles` field in the User document.\n\n4.  **QAPs (Rules are Not Filters):**\n\n*   The hierarchical structure (`/users/{userId}/...`) facilitates secure `list` operations. For example, listing all loans for a specific user can be done securely using a rule that checks `request.auth.uid == userId`.\n\n5.  **Invariants:**\n\n*   The structure supports data integrity by explicitly defining relationships between entities (e.g., User 1:1 Beneficiary, Beneficiary 1:N Loan). Timestamps (`createdAt`, `updatedAt`) are included in relevant documents to track changes.\n\n**Denormalization Strategy:**\n\n*   While not explicitly denormalizing membership maps, the use of hierarchical paths and the `userId` and `beneficiaryId` fields within the documents themselves allows for efficient querying and security rule enforcement without needing to perform expensive `get()` operations. The assumption here is that all data related to a specific beneficiary is scoped within that beneficiary's path, ensuring authorization can be determined independently.\n\n**Structural Segregation:**\n\n*   User data is kept separate from other entities, with a clear separation between user profiles and beneficiary-related data. This segregation allows for distinct security rules to be applied to different types of data.\n\n**Access Modeling:**\n\n*   **Private Data:**  `/users/{userId}` stores private user data.\n*   **User-Owned Data:**  Entities directly associated with a user (Beneficiaries, Loans, CreditScores, LoanApplications, ConsumptionData, AuditLogs) are stored under the respective beneficiary node `/users/{userId}/beneficiaries/{beneficiaryId}`.\n\n**Summary:**\n\nThis design ensures that security rules are straightforward, efficient, and easy to debug, while also providing a scalable and maintainable data structure for the NBCFDC credit scoring platform."
+  }
+}
