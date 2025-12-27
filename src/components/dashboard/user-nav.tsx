@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, LogOut, Settings, User as UserIcon, Home } from "lucide-react";
+import { CreditCard, LogOut, Settings, Home } from "lucide-react";
 import Image from "next/image";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,7 +28,7 @@ export function UserNav() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Use the custom hook to get the avatar and listen for changes
+  // Hooks must be called at the top level.
   const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
       `avatar_${user?.uid}`,
       ''
@@ -40,11 +40,8 @@ export function UserNav() {
       const testUserData = getTestUser(loggedInUserEmail);
       if (testUserData) {
         setUser(testUserData.user);
-        // Initialize the avatar from localStorage or set default
         const storedAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
-        if (storedAvatar) {
-            // The useLocalStorage hook will already have the correct value
-        } else {
+        if (!storedAvatar) {
           setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/40/40`);
         }
       }
