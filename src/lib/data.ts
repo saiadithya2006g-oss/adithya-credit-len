@@ -166,7 +166,7 @@ export let testUsers: TestUser[] = [
     },
 ];
 
-export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string }): TestUser | undefined => {
+export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): TestUser | undefined => {
     if (typeof window === 'undefined') {
         return testUsers.find(u => u.user.email === email);
     }
@@ -191,10 +191,11 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
         return user;
     }
 
-    // If user is not found and details are provided, it's a first-time login, so generate data.
     if (userDetails) {
         console.log(`Generating new data for ${email}`);
         const newUserData = generateDeterministicData(userDetails.uid, email, userDetails.fullName, userDetails.createdAt, userDetails.profileAvatar);
+        // Add DOB to the newly generated user
+        newUserData.user.dateOfBirth = userDetails.dateOfBirth;
         addTestUser(newUserData);
         return newUserData;
     }

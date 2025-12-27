@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Eye, EyeOff } from "lucide-react";
 import { useRouter } from 'next/navigation';
+import { parse, isFuture, isExists, subYears } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { addTestUser, getTestUser } from "@/lib/data";
@@ -24,6 +26,20 @@ const createAccountSchema = z.object({
     lastName: z.string().min(1, "Last name is required"),
     email: z.string().email("Please enter a valid email address"),
     phoneNumber: z.string().min(10, "Please enter a valid 10-digit phone number"),
+    dateOfBirth: z.string().refine((dob) => {
+        const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+        return !isNaN(parsedDate.getTime());
+    }, "Please use the format DD/MM/YYYY.").refine((dob) => {
+        const [day, month, year] = dob.split('/').map(Number);
+        return isExists(year, month - 1, day);
+    }, "Please enter a valid date.").refine((dob) => {
+        const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+        return !isFuture(parsedDate);
+    }, "Date of birth cannot be in the future.").refine((dob) => {
+        const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+        const fortyYearsAgo = subYears(new Date(), 40);
+        return parsedDate >= fortyYearsAgo;
+    }, "You must be within the last 40 years."),
     password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
@@ -42,6 +58,7 @@ export function CreateAccountForm() {
           lastName: "",
           email: "",
           phoneNumber: "",
+          dateOfBirth: "",
           password: "",
         },
     });
@@ -49,16 +66,17 @@ export function CreateAccountForm() {
     function onSubmit(values: CreateAccountFormValues) {
         setIsLoading(true);
         
-        // This function will generate the data if the user doesn't exist.
+        const parsedDate = parse(values.dateOfBirth, 'dd/MM/yyyy', new Date());
+
         const existingUser = getTestUser(values.email, {
             uid: `user_${Math.random().toString(36).substr(2, 9)}`,
             fullName: `${values.firstName} ${values.lastName}`,
             createdAt: new Date().toISOString(),
             profileAvatar: String(Math.floor(Math.random() * 10) + 1),
+            dateOfBirth: parsedDate.toISOString().split('T')[0]
         });
 
         setTimeout(() => {
-             // getTestUser now handles creation, so we just check if it returned a user.
             if (!existingUser.user.fullName.includes("New User") && existingUser.user.email === values.email) {
                  toast({
                     variant: "destructive",
@@ -82,6 +100,28 @@ export function CreateAccountForm() {
             setIsLoading(false);
         }, 1500);
     }
+    
+    const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>, field: { onChange: (value: string) => void, value: string }) => {
+        let value = e.target.value.replace(/[^0-9]/g, '');
+        let formattedValue = '';
+
+        if (value.length > 0) {
+        formattedValue = value.substring(0, 2);
+        }
+        if (value.length > 2) {
+        formattedValue += '/' + value.substring(2, 4);
+        }
+        if (value.length > 4) {
+        formattedValue += '/' + value.substring(4, 8);
+        }
+
+        const prevValue = field.value;
+        if (formattedValue.length < prevValue.length && (prevValue.endsWith('/') || prevValue.endsWith(' '))) {
+        field.onChange(formattedValue.slice(0, -1));
+        } else {
+        field.onChange(formattedValue);
+        }
+  };
 
 
     return (
@@ -141,6 +181,27 @@ export function CreateAccountForm() {
                             <FormMessage />
                         </FormItem>
                     )}
+                />
+                <FormField
+                  control={form.control}
+                  name="dateOfBirth"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date of Birth</FormLabel>
+                      <FormControl>
+                        <Input 
+                            placeholder="DD/MM/YYYY" 
+                            {...field}
+                            onChange={(e) => handleDateChange(e, field)}
+                            maxLength={10}
+                         />
+                      </FormControl>
+                       <FormDescription>
+                        Please enter your date of birth in DD/MM/YYYY format.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
                  <FormField
                     control={form.control}
