@@ -1,7 +1,11 @@
 
 import type { TestUser } from './definitions';
+import { generateDeterministicData } from './datagen';
 
+// This hardcoded data is now primarily a fallback or for specific initial users.
+// The main logic will now use generateDeterministicData for new users.
 export let testUsers: TestUser[] = [
+    // Ravi Kumar's data is kept as a baseline example.
     {
         "user": {
             "uid": "U001",
@@ -50,11 +54,12 @@ export let testUsers: TestUser[] = [
             }
         ],
         "scoreHistory": [
-            { "month": "2013", "score": 620 },
-            { "month": "2016", "score": 679 },
-            { "month": "2019", "score": 710 },
-            { "month": "2022", "score": 731 },
-            { "month": "2024", "score": 745 }
+            { "month": "Jan 24", "score": 731 },
+            { "month": "Feb 24", "score": 733 },
+            { "month": "Mar 24", "score": 735 },
+            { "month": "Apr 24", "score": 738 },
+            { "month": "May 24", "score": 742 },
+            { "month": "Jun 24", "score": 745 }
         ],
         "bills": [
             { "billId": "BILL-R01", "type": "Electricity", "amount": 910, "dueDate": "2024-12-25", "status": "paid" },
@@ -62,229 +67,39 @@ export let testUsers: TestUser[] = [
             { "billId": "BILL-R03", "type": "Loan EMI", "amount": 4800, "dueDate": "2025-01-01", "status": "due" }
         ]
     },
-    {
-        "user": {
-            "uid": "U002",
-            "email": "sita.devi@test.com",
-            "fullName": "Sita Devi",
-            "phoneNumber": "+91-8765432109",
-            "createdAt": "2013-01-01T14:45:00Z",
-            "profileAvatar": "2",
-            "age": 41,
-            "occupation": "Tailor",
-            "annualIncome": 180000
-        },
-        "beneficiary": {
-            "beneficiaryId": "NBCFDC-2013-002",
-            "userId": "U002",
-            "businessType": "tailoring_services",
-            "businessName": "Devi's Tailoring",
-            "yearsInBusiness": 12,
-            "address": {
-                "street": "12 Fashion Lane, Karol Bagh",
-                "city": "New Delhi",
-                "state": "DL",
-                "postalCode": "110005",
-                "country": "India"
-            }
-        },
-        "creditScore": {
-            "scoreId": "SCORE-2024-002",
-            "compositeScore": 510,
-            "repaymentScore": 85,
-            "incomeScore": 70,
-            "loanUtilizationScore": 60,
-            "riskBand": "high_risk_high_need",
-            "scoreDate": "2024-12-31T00:00:00Z"
-        },
-        "loans": [],
-        "scoreHistory": [
-            { "month": "2013", "score": 420 },
-            { "month": "2018", "score": 461 },
-            { "month": "2024", "score": 510 }
-        ],
-        "bills": [
-            { "billId": "BILL-S01", "type": "Electricity", "amount": 550, "dueDate": "2024-11-25", "status": "overdue" },
-            { "billId": "BILL-S02", "type": "Electricity", "amount": 550, "dueDate": "2024-12-25", "status": "due" }
-        ]
-    },
-    {
-        "user": {
-            "uid": "U003",
-            "email": "ramesh.naik@test.com",
-            "fullName": "Ramesh Naik",
-            "phoneNumber": "+91-7654321098",
-            "createdAt": "2014-01-01T09:15:00Z",
-            "profileAvatar": "3",
-            "age": 38,
-            "occupation": "Farmer",
-            "annualIncome": 210000
-        },
-        "beneficiary": {
-            "beneficiaryId": "NBCFDC-2014-003",
-            "userId": "U003",
-            "businessType": "other",
-            "businessName": "Naik's Farm",
-            "yearsInBusiness": 11,
-            "address": {
-                "street": "89 Village Farm, Azadpur",
-                "city": "Delhi",
-                "state": "DL",
-                "postalCode": "110033",
-                "country": "India"
-            }
-        },
-        "creditScore": {
-            "scoreId": "SCORE-2024-003",
-            "compositeScore": 483,
-            "repaymentScore": 92,
-            "incomeScore": 80,
-            "loanUtilizationScore": 75,
-            "riskBand": "high_risk_low_need",
-            "scoreDate": "2024-12-31T00:00:00Z"
-        },
-        "loans": [],
-        "scoreHistory": [
-            { "month": "2014", "score": 382 },
-            { "month": "2019", "score": 457 },
-            { "month": "2024", "score": 483 }
-        ],
-        "bills": [
-            { "billId": "BILL-N01", "type": "Water", "amount": 190, "dueDate": "2024-12-28", "status": "paid" }
-        ]
-    },
-    {
-        "user": {
-            "uid": "U004",
-            "email": "anil.sharma@test.com",
-            "fullName": "Anil Sharma",
-            "phoneNumber": "+91-6543210987",
-            "createdAt": "2014-01-01T09:15:00Z",
-            "profileAvatar": "4",
-            "age": 29,
-            "occupation": "Shop Owner",
-            "annualIncome": 350000
-        },
-        "beneficiary": {
-            "beneficiaryId": "NBCFDC-2014-004",
-            "userId": "U004",
-            "businessType": "small_retail",
-            "businessName": "Sharma's Shop",
-            "yearsInBusiness": 11,
-            "address": {
-                "street": "90 Market Lane, Chandni Chowk",
-                "city": "Delhi",
-                "state": "DL",
-                "postalCode": "110006",
-                "country": "India"
-            }
-        },
-        "creditScore": {
-            "scoreId": "SCORE-2024-004",
-            "compositeScore": 622,
-            "repaymentScore": 85,
-            "incomeScore": 92,
-            "loanUtilizationScore": 88,
-            "riskBand": "medium_risk",
-            "scoreDate": "2024-12-31T00:00:00Z"
-        },
-        "loans": [],
-        "scoreHistory": [
-            { "month": "2014", "score": 440 },
-            { "month": "2019", "score": 555 },
-            { "month": "2024", "score": 622 }
-        ],
-        "bills": [
-            { "billId": "BILL-A01", "type": "Mobile Recharge", "amount": 390, "dueDate": "2024-12-20", "status": "paid" }
-        ]
-    },
-    {
-        "user": {
-            "uid": "U005",
-            "email": "lakshmi.bai@test.com",
-            "fullName": "Lakshmi Bai",
-            "phoneNumber": "+91-5432109876",
-            "createdAt": "2015-01-01T09:15:00Z",
-            "profileAvatar": "5",
-            "age": 45,
-            "occupation": "Vendor",
-            "annualIncome": 150000
-        },
-        "beneficiary": {
-            "beneficiaryId": "NBCFDC-2015-005",
-            "userId": "U005",
-            "businessType": "vegetable_vendor",
-            "businessName": "Lakshmi's Stall",
-            "yearsInBusiness": 10,
-            "address": {
-                "street": "Street Vendor Stall 5, Lajpat Nagar",
-                "city": "Delhi",
-                "state": "DL",
-                "postalCode": "110024",
-                "country": "India"
-            }
-        },
-        "creditScore": {
-            "scoreId": "SCORE-2024-005",
-            "compositeScore": 400,
-            "repaymentScore": 60,
-            "incomeScore": 50,
-            "loanUtilizationScore": 40,
-            "riskBand": "very_high_risk",
-            "scoreDate": "2024-12-31T00:00:00Z"
-        },
-        "loans": [],
-        "scoreHistory": [
-            { "month": "2015", "score": 350 },
-            { "month": "2019", "score": 380 },
-            { "month": "2024", "score": 400 }
-        ],
-        "bills": []
-    }
 ];
 
-export const getTestUser = (email: string): TestUser | undefined => {
-    if (typeof window !== 'undefined') {
-        const storedUsersRaw = localStorage.getItem('testUsers');
-        // Start with the hardcoded users
-        let allUsers = [...testUsers];
-        
-        if (storedUsersRaw) {
-            const localUsers: TestUser[] = JSON.parse(storedUsersRaw);
-            // Create a map of local users by email to easily override hardcoded ones
-            const localUserMap = new Map(localUsers.map(u => [u.user.email, u]));
-            
-            // Merge local users, overriding hardcoded ones if emails match
-            const mergedUsers: TestUser[] = allUsers.map(hardcodedUser => 
-                localUserMap.get(hardcodedUser.user.email) || hardcodedUser
-            );
+export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string }): TestUser | undefined => {
+    if (typeof window === 'undefined') {
+        return testUsers.find(u => u.user.email === email);
+    }
 
-            // Add any local users that were not in the hardcoded list
-            localUsers.forEach(localUser => {
-                if (!allUsers.some(u => u.user.email === localUser.user.email)) {
-                    mergedUsers.push(localUser);
-                }
-            });
-            allUsers = mergedUsers;
-        }
+    const storedUsersRaw = localStorage.getItem('testUsers');
+    let allUsers: TestUser[] = [...testUsers];
+    if (storedUsersRaw) {
+        const localUsers: TestUser[] = JSON.parse(storedUsersRaw);
+        const localUserMap = new Map(localUsers.map(u => [u.user.email, u]));
+        allUsers = allUsers.map(hardcodedUser => localUserMap.get(hardcodedUser.user.email) || hardcodedUser);
+        localUsers.forEach(localUser => {
+            if (!allUsers.some(u => u.user.email === localUser.user.email)) {
+                allUsers.push(localUser);
+            }
+        });
+    }
 
-        const user = allUsers.find(u => u.user.email === email);
-        
-        if (user) {
-            if (!user.bills) {
-                user.bills = [];
-            }
-            return user;
-        }
-    } else {
-        // Server-side or during build, only use the hardcoded list
-        const user = testUsers.find(u => u.user.email === email);
-        if (user) {
-             if (!user.bills) {
-                user.bills = [];
-            }
-            return user;
-        }
+    let user = allUsers.find(u => u.user.email === email);
+
+    if (user) {
+        if (!user.bills) user.bills = [];
+        return user;
+    }
+
+    // If user is not found and details are provided, it's a first-time login, so generate data.
+    if (userDetails) {
+        console.log(`Generating new data for ${email}`);
+        const newUserData = generateDeterministicData(userDetails.uid, email, userDetails.fullName, userDetails.createdAt, userDetails.profileAvatar);
+        addTestUser(newUserData);
+        return newUserData;
     }
 
     return undefined;
@@ -296,9 +111,20 @@ export const addTestUser = (newUser: TestUser) => {
         const storedUsersRaw = localStorage.getItem('testUsers');
         const localUsers = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
         
-        // Prevent duplicates
-        if (!localUsers.some((u:TestUser) => u.user.email === newUser.user.email) && !testUsers.some(u => u.user.email === newUser.user.email)) {
+        const userExists = localUsers.some((u:TestUser) => u.user.email === newUser.user.email) || testUsers.some(u => u.user.email === newUser.user.email);
+        
+        if (!userExists) {
             localUsers.push(newUser);
+            localStorage.setItem('testUsers', JSON.stringify(localUsers));
+        } else {
+             // Update existing user data in local storage
+            const index = localUsers.findIndex((u: TestUser) => u.user.email === newUser.user.email);
+            if (index !== -1) {
+                localUsers[index] = newUser;
+            } else {
+                // This case handles updating a hard-coded user by adding it to local storage.
+                localUsers.push(newUser);
+            }
             localStorage.setItem('testUsers', JSON.stringify(localUsers));
         }
     }
@@ -306,27 +132,23 @@ export const addTestUser = (newUser: TestUser) => {
 
 export const updateUser = (updatedUser: TestUser) => {
      if (typeof window !== 'undefined') {
-        const storedUsersRaw = localStorage.getItem('testUsers');
-        const localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
+        let storedUsersRaw = localStorage.getItem('testUsers');
+        let localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
         
         let userFoundAndUpdated = false;
 
-        // Try to update in localUsers first
         const localUserIndex = localUsers.findIndex(u => u.user.email === updatedUser.user.email);
         if (localUserIndex > -1) {
             localUsers[localUserIndex] = updatedUser;
-            localStorage.setItem('testUsers', JSON.stringify(localUsers));
             userFoundAndUpdated = true;
         }
 
-        // If not found in local, it might be a hardcoded user we need to "override"
         if (!userFoundAndUpdated) {
             const hardcodedUserIndex = testUsers.findIndex(u => u.user.email === updatedUser.user.email);
             if (hardcodedUserIndex > -1) {
-                // Add the updated version to local storage to act as an override
                 localUsers.push(updatedUser);
-                localStorage.setItem('testUsers', JSON.stringify(localUsers));
             }
         }
+        localStorage.setItem('testUsers', JSON.stringify(localUsers));
     }
 }

@@ -64,42 +64,13 @@ const LoginForm = () => {
         const user = result.user;
 
         if (user && user.email) {
-            let testUserData = getTestUser(user.email);
-
-            if (!testUserData) {
-                const newUser: TestUser = {
-                    user: {
-                        uid: user.uid,
-                        email: user.email,
-                        fullName: user.displayName || "New User",
-                        phoneNumber: user.phoneNumber || "",
-                        createdAt: new Date().toISOString(),
-                        profileAvatar: user.photoURL || String(Math.floor(Math.random() * 10) + 1),
-                    },
-                    beneficiary: {
-                        beneficiaryId: `NBCFDC-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
-                        userId: user.uid,
-                        businessType: 'not_set',
-                        businessName: 'N/A',
-                        yearsInBusiness: 0,
-                        address: { street: '', city: '', state: '', postalCode: '', country: 'India' },
-                    },
-                    creditScore: {
-                        scoreId: `SCORE-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
-                        compositeScore: 300,
-                        repaymentScore: 0,
-                        incomeScore: 0,
-                        loanUtilizationScore: 0,
-                        riskBand: 'high_risk_low_need',
-                        scoreDate: new Date().toISOString(),
-                    },
-                    loans: [],
-                    scoreHistory: [{ month: new Date().toLocaleString('default', { month: 'short', year: 'numeric' }), score: 300 }],
-                    bills: [],
-                };
-                
-                addTestUser(newUser);
-            }
+            // This will generate data if it's the first login, or get existing data.
+            getTestUser(user.email, { 
+                uid: user.uid, 
+                fullName: user.displayName || "New User", 
+                createdAt: new Date().toISOString(), 
+                profileAvatar: user.photoURL || String(Math.floor(Math.random() * 10) + 1),
+            });
             
             localStorage.setItem("loggedInUser", user.email);
             toast({

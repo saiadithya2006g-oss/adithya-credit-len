@@ -9,6 +9,7 @@ export type User = {
   age?: number;
   occupation?: string;
   annualIncome?: number;
+  region?: 'rural' | 'semi-urban' | 'urban';
 };
 
 export type Beneficiary = {
@@ -32,7 +33,7 @@ export type CreditScore = {
   repaymentScore: number;
   incomeScore: number;
   loanUtilizationScore: number;
-  riskBand: "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need" | "medium_risk" | "very_high_risk";
+  riskBand: "very_low_risk" | "low_risk_high_need" | "medium_risk" | "high_risk" | "very_high_risk";
   scoreDate: string;
 };
 
@@ -52,6 +53,14 @@ export type ScoreHistory = {
   score: number;
 };
 
+export type MonthlyBill = {
+    year: number;
+    month: number;
+    electricity: { amount: number; status: 'on-time' | 'late' | 'missed'; delayDays: number };
+    water: { amount: number; status: 'on-time' | 'late' | 'missed'; delayDays: number };
+    mobile: { amount: number; status: 'on-time' | 'late' | 'missed'; delayDays: number };
+};
+
 export type Bill = {
   billId: string;
   type: "Electricity" | "Water" | "Internet" | "Loan EMI" | "Mobile Recharge";
@@ -68,4 +77,5 @@ export type TestUser = {
   loans: Loan[];
   scoreHistory: ScoreHistory[];
   bills: Bill[];
+  monthlyBills?: MonthlyBill[];
 };

@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -17,7 +18,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import type { TestUser } from "@/lib/definitions";
+import { addTestUser, getTestUser } from "@/lib/data";
 
 const createAccountSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
@@ -49,42 +50,17 @@ export function CreateAccountForm() {
     function onSubmit(values: CreateAccountFormValues) {
         setIsLoading(true);
         
-        const newUser: TestUser = {
-            user: {
-                uid: `user_${Math.random().toString(36).substr(2, 9)}`,
-                email: values.email,
-                fullName: `${values.firstName} ${values.lastName}`,
-                phoneNumber: values.phoneNumber,
-                createdAt: new Date().toISOString(),
-                profileAvatar: String(Math.floor(Math.random() * 10) + 1),
-            },
-            beneficiary: {
-                beneficiaryId: `NBCFDC-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
-                userId: '', 
-                businessType: 'not_set',
-                businessName: 'N/A',
-                yearsInBusiness: 0,
-                address: { street: '', city: '', state: '', postalCode: '', country: 'India' },
-            },
-            creditScore: { 
-                scoreId: `SCORE-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
-                compositeScore: 0,
-                repaymentScore: 0,
-                incomeScore: 0,
-                loanUtilizationScore: 0,
-                riskBand: 'high_risk_low_need',
-                scoreDate: new Date().toISOString(),
-            },
-            loans: [],
-            scoreHistory: [],
-            bills: [],
-        };
-        newUser.beneficiary.userId = newUser.user.uid;
+        // This function will generate the data if the user doesn't exist.
+        const existingUser = getTestUser(values.email, {
+            uid: `user_${Math.random().toString(36).substr(2, 9)}`,
+            fullName: `${values.firstName} ${values.lastName}`,
+            createdAt: new Date().toISOString(),
+            profileAvatar: String(Math.floor(Math.random() * 10) + 1),
+        });
 
         setTimeout(() => {
-            const existingUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
-            
-            if (existingUsers.some((u: TestUser) => u.user.email === values.email)) {
+             // getTestUser now handles creation, so we just check if it returned a user.
+            if (!existingUser.user.fullName.includes("New User") && existingUser.user.email === values.email) {
                  toast({
                     variant: "destructive",
                     title: "Account Creation Failed",
@@ -94,9 +70,6 @@ export function CreateAccountForm() {
                 return;
             }
             
-            const updatedUsers = [...existingUsers, newUser];
-            localStorage.setItem('testUsers', JSON.stringify(updatedUsers));
-
             const credentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
             credentials[values.email] = values.password;
             localStorage.setItem('userCredentials', JSON.stringify(credentials));
