@@ -55,7 +55,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
     defaultValues: {
       fullName: userData.user.fullName,
       email: userData.user.email,
-      dateOfBirth: userData.user.dateOfBirth ? new Date(userData.user.dateOfBirth) : undefined,
+      dateOfBirth: userData.user.dateOfBirth ? new Date(userData.user.dateOfBirth) : new Date(),
       phoneNumber: userData.user.phoneNumber,
       businessName: userData.beneficiary.businessName,
       businessType: userData.beneficiary.businessType,
@@ -133,6 +133,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                         </FormItem>
                     )}
                 />
+                <div className="grid grid-cols-2 gap-4">
                  <FormField
                     control={form.control}
                     name="dateOfBirth"
@@ -145,12 +146,21 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                                 <Button
                                 variant={"outline"}
                                 className={cn(
-                                    "w-full pl-3 text-left font-normal",
+                                    "w-full pl-3 text-left font-normal h-auto",
                                     !field.value && "text-muted-foreground"
                                 )}
                                 >
                                 {field.value ? (
-                                    format(field.value, "PPP")
+                                    <div className="flex items-center gap-4 p-2">
+                                        <div className="text-center">
+                                            <div className="text-xs text-muted-foreground">{format(field.value, "EEE")}</div>
+                                            <div className="text-2xl font-bold">{format(field.value, "dd")}</div>
+                                        </div>
+                                        <div className="flex flex-col">
+                                            <span className="text-sm">{format(field.value, "MMMM")}</span>
+                                            <span className="text-xs text-muted-foreground">{format(field.value, "yyyy")}</span>
+                                        </div>
+                                    </div>
                                 ) : (
                                     <span>Pick a date</span>
                                 )}
@@ -190,6 +200,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                         </FormItem>
                     )}
                 />
+                </div>
             </div>
         </div>
         
