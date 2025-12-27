@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type HeaderProps = {
   userName: string;
@@ -14,6 +15,7 @@ export function Header({ userName, beneficiaryId }: HeaderProps) {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   useEffect(() => {
+    // This should only run on the client after hydration
     setLastUpdated(new Date());
   }, []);
 
