@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CreditCard, LogOut, Home, User as UserIcon } from "lucide-react";
+import { CreditCard, LogOut, LayoutDashboard, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -62,7 +62,9 @@ export function UserNav() {
 
 
   const handleLogout = async () => {
-    await auth.signOut();
+    if(auth) {
+      await auth.signOut();
+    }
     localStorage.removeItem("loggedInUser");
     router.push("/");
   };
@@ -107,8 +109,8 @@ export function UserNav() {
         <DropdownMenuGroup>
            <DropdownMenuItem asChild>
             <Link href="/dashboard">
-              <Home className="mr-2 h-4 w-4" />
-              <span>Home</span>
+              <LayoutDashboard className="mr-2 h-4 w-4" />
+              <span>Dashboard</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>

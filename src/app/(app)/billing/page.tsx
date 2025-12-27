@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { FileText, Calendar, IndianRupee } from 'lucide-react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const statusVariantMap: Record<Bill['status'], "default" | "secondary" | "destructive" | "outline"> = {
     'paid': 'default',
@@ -45,17 +46,14 @@ export default function BillingPage() {
     }, [router]);
 
     if (loading) {
-        return (
-            <div className="container mx-auto">
-                <p>Loading billing information...</p>
-            </div>
-        );
+        return <BillingSkeleton />;
     }
 
     if (!data) {
         return (
             <div className="container mx-auto">
                 <p>User data not found. Please log in.</p>
+                <Button onClick={() => router.push('/')}>Back to Login</Button>
             </div>
         );
     }
@@ -173,4 +171,48 @@ export default function BillingPage() {
             </div>
         </div>
     );
+}
+
+
+function BillingSkeleton() {
+    return (
+        <div className="container mx-auto animate-pulse">
+            <Skeleton className="h-9 w-1/3 mb-2" />
+            <Skeleton className="h-5 w-1/2 mb-8" />
+             <div className="grid gap-8 md:grid-cols-3">
+                <main className="md:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-7 w-1/4" />
+                            <Skeleton className="h-5 w-2/5 mt-1" />
+                        </CardHeader>
+                        <CardContent>
+                            <div className="rounded-md border p-4 space-y-4">
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                                <Skeleton className="h-10 w-full" />
+                            </div>
+                        </CardContent>
+                    </Card>
+                </main>
+                <aside className="md:col-span-1">
+                     <Card>
+                        <CardHeader>
+                             <Skeleton className="h-7 w-1/3" />
+                             <Skeleton className="h-5 w-3/4 mt-1" />
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                           <Skeleton className="h-8 w-full" />
+                           <Skeleton className="h-5 w-full" />
+                           <Skeleton className="h-5 w-full" />
+                        </CardContent>
+                        <CardFooter>
+                            <Skeleton className="h-10 w-full" />
+                        </CardFooter>
+                    </Card>
+                </aside>
+            </div>
+        </div>
+    )
 }

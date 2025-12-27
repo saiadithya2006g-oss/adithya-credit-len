@@ -1,7 +1,10 @@
+
 import type { ReactNode } from "react";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { Logo } from "@/components/logo";
 import Link from "next/link";
+import { MainNav } from "@/components/main-nav";
+
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   return (
@@ -13,6 +16,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
               <Logo className="h-6 w-6" />
               <span className="inline-block font-bold text-primary">NBCFDC Credit Lens</span>
             </Link>
+            <MainNav />
           </div>
           <div className="flex flex-1 items-center justify-end space-x-4">
             <nav className="flex items-center space-x-1">

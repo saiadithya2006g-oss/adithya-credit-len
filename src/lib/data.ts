@@ -1,7 +1,7 @@
 
 import type { TestUser } from './definitions';
 
-export const testUsers: TestUser[] = [
+export let testUsers: TestUser[] = [
   {
     user: {
       uid: "user_001",
@@ -229,25 +229,65 @@ export const testUsers: TestUser[] = [
   }
 ];
 
-export const getTestUser = (email: string) => {
-    // First, check the hardcoded users
-    const hardcodedUser = testUsers.find(u => u.user.email === email);
-    if (hardcodedUser) {
-        return hardcodedUser;
-    }
-
-    // Then, check localStorage for dynamically created users
+export const getTestUser = (email: string): TestUser | undefined => {
     if (typeof window !== 'undefined') {
-        const storedUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
-        const storedUser = storedUsers.find((u: TestUser) => u.user.email === email);
-        if(storedUser) {
-            // Add default empty bills array if it doesn't exist
-            if (!storedUser.bills) {
-                storedUser.bills = [];
+        const storedUsersRaw = localStorage.getItem('testUsers');
+        const localUsers = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
+        const allUsers = [...testUsers, ...localUsers];
+        const user = allUsers.find(u => u.user.email === email);
+        if (user) {
+            // Ensure bills array exists
+            if (!user.bills) {
+                user.bills = [];
             }
-            return storedUser;
+            return user;
+        }
+    } else {
+        // Server-side or during build, only use the hardcoded list
+        const user = testUsers.find(u => u.user.email === email);
+        if (user) {
+             if (!user.bills) {
+                user.bills = [];
+            }
+            return user;
         }
     }
 
     return undefined;
+};
+
+export const addTestUser = (newUser: TestUser) => {
+    if (typeof window !== 'undefined') {
+        const storedUsersRaw = localStorage.getItem('testUsers');
+        const localUsers = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
+        
+        // Prevent duplicates
+        if (!localUsers.some((u:TestUser) => u.user.email === newUser.user.email) && !testUsers.some(u => u.user.email === newUser.user.email)) {
+            localUsers.push(newUser);
+            localStorage.setItem('testUsers', JSON.stringify(localUsers));
+        }
+    }
+};
+
+export const updateUser = (updatedUser: TestUser) => {
+     if (typeof window !== 'undefined') {
+        const storedUsersRaw = localStorage.getItem('testUsers');
+        const localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
+        
+        const userIndex = localUsers.findIndex(u => u.user.email === updatedUser.user.email);
+        
+        if (userIndex > -1) {
+            localUsers[userIndex] = updatedUser;
+            localStorage.setItem('testUsers', JSON.stringify(localUsers));
+        } else {
+            // Also check hardcoded users, though we can't update them directly.
+            // This logic might need adjustment if hardcoded users are to be "updated" in localStorage.
+            const hardcodedUserIndex = testUsers.findIndex(u => u.user.email === updatedUser.user.email);
+            if (hardcodedUserIndex > -1) {
+                // If it's a hardcoded user, we add an "updated" version to local storage
+                // to override it for the current session.
+                addTestUser(updatedUser);
+            }
+        }
+    }
 }
