@@ -30,28 +30,29 @@ import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import type { TestUser } from "@/lib/definitions";
 
-const eighteenYearsAgo = new Date();
-eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
-
-const createAccountSchema = z.object({
-  firstName: z.string().min(1, "First name is required"),
-  lastName: z.string().min(1, "Last name is required"),
-  dob: z.date({
-    required_error: "Date of birth is required.",
-  }).max(eighteenYearsAgo, { message: "You must be at least 18 years old." }),
-  email: z.string().email("Please enter a valid email address"),
-  phoneNumber: z.string().min(10, "Please enter a valid 10-digit phone number"),
-  password: z.string().min(8, "Password must be at least 8 characters long"),
-});
-
-type CreateAccountFormValues = z.infer<typeof createAccountSchema>;
-
-
 export default function CreateAccountPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = React.useState(false);
     const [showPassword, setShowPassword] = React.useState(false);
+
+    const createAccountSchema = React.useMemo(() => {
+        const eighteenYearsAgo = new Date();
+        eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
+        
+        return z.object({
+            firstName: z.string().min(1, "First name is required"),
+            lastName: z.string().min(1, "Last name is required"),
+            dob: z.date({
+                required_error: "Date of birth is required.",
+            }).max(eighteenYearsAgo, { message: "You must be at least 18 years old." }),
+            email: z.string().email("Please enter a valid email address"),
+            phoneNumber: z.string().min(10, "Please enter a valid 10-digit phone number"),
+            password: z.string().min(8, "Password must be at least 8 characters long"),
+        });
+    }, []);
+
+    type CreateAccountFormValues = z.infer<typeof createAccountSchema>;
 
     const form = useForm<CreateAccountFormValues>({
         resolver: zodResolver(createAccountSchema),
