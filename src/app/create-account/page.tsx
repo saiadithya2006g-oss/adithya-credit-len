@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { format } from "date-fns";
-import { Calendar as CalendarIcon, User, UserPlus, ArrowLeft } from "lucide-react";
+import { Calendar as CalendarIcon, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -36,6 +36,8 @@ const createAccountSchema = z.object({
   dob: z.date({
     required_error: "Date of birth is required.",
   }),
+  email: z.string().email("Please enter a valid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
 type CreateAccountFormValues = z.infer<typeof createAccountSchema>;
@@ -45,12 +47,15 @@ export default function CreateAccountPage() {
     const router = useRouter();
     const { toast } = useToast();
     const [isLoading, setIsLoading] = React.useState(false);
+    const [showPassword, setShowPassword] = React.useState(false);
 
     const form = useForm<CreateAccountFormValues>({
         resolver: zodResolver(createAccountSchema),
         defaultValues: {
           firstName: "",
           lastName: "",
+          email: "",
+          password: "",
         },
     });
 
@@ -92,7 +97,7 @@ export default function CreateAccountPage() {
                                     name="firstName"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>First Name</FormLabel>
+                                            <FormLabel className="text-primary">First Name</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="Rajesh" {...field} />
                                             </FormControl>
@@ -105,7 +110,7 @@ export default function CreateAccountPage() {
                                     name="lastName"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Last Name</FormLabel>
+                                            <FormLabel className="text-primary">Last Name</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="Kumar" {...field} />
                                             </FormControl>
@@ -120,7 +125,7 @@ export default function CreateAccountPage() {
                                 name="dob"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-col">
-                                    <FormLabel>Date of Birth</FormLabel>
+                                    <FormLabel className="text-primary">Date of Birth</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
                                         <FormControl>
@@ -156,6 +161,39 @@ export default function CreateAccountPage() {
                                     </FormItem>
                                 )}
                             />
+
+                            <FormField
+                                control={form.control}
+                                name="email"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-primary">Email</FormLabel>
+                                        <FormControl>
+                                            <Input type="email" placeholder="rajesh.k@example.com" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="password"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-primary">Password</FormLabel>
+                                        <div className="relative">
+                                            <FormControl>
+                                                <Input type={showPassword ? "text" : "password"} placeholder="********" {...field} />
+                                            </FormControl>
+                                            <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>
+                                                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                            </Button>
+                                        </div>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+
 
                             <Button type="submit" className="w-full" disabled={isLoading}>
                                 {isLoading ? 'Creating Account...' : 'Create Account'}
