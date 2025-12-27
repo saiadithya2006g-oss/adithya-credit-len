@@ -3,6 +3,7 @@ import { UserNav } from "@/components/dashboard/user-nav";
 import { Logo } from "@/components/logo";
 import Link from "next/link";
 import { MainNav } from "@/components/main-nav";
+import { RiskMonitor } from "@/components/dashboard/risk-monitor";
 
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -27,6 +28,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <main className="flex-1 p-4 md:p-8">
         {children}
       </main>
+      <RiskMonitor />
+      <audio id="alert-sound" src="/alert.mp3" preload="auto"></audio>
     </div>
   );
 }
