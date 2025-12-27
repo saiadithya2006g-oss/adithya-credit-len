@@ -124,17 +124,17 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                     render={({ field }) => (
                                     <FormItem>
                                         <FormLabel>Business Type</FormLabel>
-                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                            <SelectValue placeholder="Select business type" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            <SelectItem value="small_retail">Small Retail</SelectItem>
-                                            <SelectItem value="tailoring_services">Tailoring Services</SelectItem>
-                                            <SelectItem value="vegetable_vendor">Vegetable Vendor</SelectItem>
-                                        </SelectContent>
+                                        <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
+                                            <FormControl>
+                                                <SelectTrigger>
+                                                <SelectValue placeholder="Select business type" />
+                                                </SelectTrigger>
+                                            </FormControl>
+                                            <SelectContent>
+                                                <SelectItem value="small_retail">Small Retail</SelectItem>
+                                                <SelectItem value="tailoring_services">Tailoring Services</SelectItem>
+                                                <SelectItem value="vegetable_vendor">Vegetable Vendor</SelectItem>
+                                            </SelectContent>
                                         </Select>
                                         <FormMessage />
                                     </FormItem>
