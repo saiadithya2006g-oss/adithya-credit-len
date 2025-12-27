@@ -21,6 +21,9 @@ import {
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { getTestUser } from "@/lib/data";
+import { useAuth } from "@/firebase";
+import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import type { TestUser } from "@/lib/definitions";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -35,6 +38,7 @@ export default function Home() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
   const [showPassword, setShowPassword] = React.useState(false);
+  const auth = useAuth();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -44,11 +48,69 @@ export default function Home() {
     },
   });
 
-  const handleGoogleSignIn = () => {
-    // In a real app, you would initiate the Google OAuth flow here.
-    // For this demo, we'll just navigate to the dashboard for a sample user.
-    localStorage.setItem("loggedInUser", "rajesh.kumar@test.com");
-    router.push('/dashboard');
+  const handleGoogleSignIn = async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+        const result = await signInWithPopup(auth, provider);
+        const user = result.user;
+
+        // After successful sign-in, check if user exists or create a new one
+        if (user && user.email) {
+            let testUserData = getTestUser(user.email);
+
+            if (!testUserData) {
+                // Create a new user profile if one doesn't exist
+                const newUser: TestUser = {
+                    user: {
+                        uid: user.uid,
+                        email: user.email,
+                        fullName: user.displayName || "New User",
+                        phoneNumber: user.phoneNumber || "",
+                        createdAt: new Date().toISOString(),
+                        profileAvatar: user.photoURL || String(Math.floor(Math.random() * 10) + 1),
+                    },
+                    beneficiary: {
+                        beneficiaryId: `NBCFDC-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
+                        userId: user.uid,
+                        businessType: 'not_set',
+                        businessName: 'N/A',
+                        yearsInBusiness: 0,
+                        address: { street: '', city: '', state: '', postalCode: '', country: 'India' },
+                    },
+                    creditScore: {
+                        scoreId: `SCORE-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
+                        compositeScore: 300, // Starting score
+                        repaymentScore: 0,
+                        incomeScore: 0,
+                        loanUtilizationScore: 0,
+                        riskBand: 'high_risk_low_need',
+                        scoreDate: new Date().toISOString(),
+                    },
+                    loans: [],
+                    scoreHistory: [{ month: new Date().toLocaleString('default', { month: 'short', year: 'numeric' }), score: 300 }],
+                    bills: [],
+                };
+                
+                const existingUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
+                const updatedUsers = [...existingUsers, newUser];
+                localStorage.setItem('testUsers', JSON.stringify(updatedUsers));
+            }
+            
+            localStorage.setItem("loggedInUser", user.email);
+            toast({
+                title: "Sign In Successful",
+                description: `Welcome, ${user.displayName || user.email}!`,
+            });
+            router.push('/dashboard');
+        }
+    } catch (error) {
+        console.error("Google Sign-In Error:", error);
+        toast({
+            variant: "destructive",
+            title: "Google Sign-In Failed",
+            description: "Could not sign in with Google. Please try again.",
+        });
+    }
   }
 
   function onSubmit(values: LoginFormValues) {

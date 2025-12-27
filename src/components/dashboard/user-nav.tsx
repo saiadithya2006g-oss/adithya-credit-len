@@ -22,16 +22,18 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getTestUser } from "@/lib/data";
 import type { User } from "@/lib/definitions";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useAuth } from "@/firebase";
 
 export function UserNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-
-  // Hooks must be called at the top level.
+  const auth = useAuth();
+  
+  // Initialize the hook with a key that is initially null.
   const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
-      `avatar_${user?.uid}`,
-      ''
+    user ? `avatar_${user.uid}` : 'avatar_null',
+    ''
   );
 
   useEffect(() => {
@@ -40,16 +42,27 @@ export function UserNav() {
       const testUserData = getTestUser(loggedInUserEmail);
       if (testUserData) {
         setUser(testUserData.user);
-        const storedAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
-        if (!storedAvatar) {
-          setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/40/40`);
-        }
       }
     }
     setLoading(false);
-  }, [setAvatarSrc]);
+  }, []);
 
-  const handleLogout = () => {
+  // Effect to update avatar when user changes
+  useEffect(() => {
+    if (user) {
+      const storedAvatar = localStorage.getItem(`avatar_${user.uid}`);
+      if (storedAvatar) {
+        setAvatarSrc(storedAvatar);
+      } else if (user.profileAvatar) {
+        // Fallback to picsum if no local avatar is set
+        setAvatarSrc(`https://picsum.photos/seed/${user.profileAvatar}/40/40`);
+      }
+    }
+  }, [user, setAvatarSrc]);
+
+
+  const handleLogout = async () => {
+    await auth.signOut();
     localStorage.removeItem("loggedInUser");
     router.push("/");
   };
@@ -59,21 +72,21 @@ export function UserNav() {
   }
   
   if (!user) {
+    // Optionally handle the case where user is still null after loading
     return null;
   }
 
   const userInitials = user.fullName
-    .split(" ")
-    .map((n) => n[0])
-    .join("");
+    ? user.fullName.split(" ").map((n) => n[0]).join("")
+    : (user.email ? user.email.charAt(0).toUpperCase() : '');
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10 bg-primary hover:scale-105 transition-transform">
-            <AvatarImage asChild src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`}>
-              <Image src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
+            <AvatarImage asChild src={avatarSrc || user.profileAvatar}>
+              <Image src={avatarSrc || user.profileAvatar} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
             </AvatarImage>
             <AvatarFallback className="bg-primary text-primary-foreground text-lg">
               {userInitials}
