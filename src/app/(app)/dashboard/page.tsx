@@ -1,4 +1,3 @@
-
 'use client';
 import { Header } from "@/components/dashboard/header";
 import { CreditScoreGauge } from "@/components/dashboard/credit-score-gauge";

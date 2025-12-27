@@ -1,4 +1,3 @@
-
 'use client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { TrendingUp, TrendingDown, Plus, Minus, Equal, Scale, Zap, Droplets, Smartphone } from "lucide-react";
@@ -106,4 +105,3 @@ export function ScoringBreakdown({
         </Card>
     );
 }
-

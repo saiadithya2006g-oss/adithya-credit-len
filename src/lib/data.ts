@@ -1,4 +1,3 @@
-
 import type { TestUser } from './definitions';
 import { generateDeterministicData } from './datagen';
 

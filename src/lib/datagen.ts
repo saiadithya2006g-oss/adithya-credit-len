@@ -1,4 +1,3 @@
-
 import type { TestUser, MonthlyBill, ScoreHistory } from './definitions';
 
 // Pseudo-random number generator for deterministic results
