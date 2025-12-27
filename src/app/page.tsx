@@ -1,6 +1,7 @@
 
 'use client';
 import * as React from "react";
+import dynamic from 'next/dynamic';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -24,6 +25,7 @@ import { getTestUser } from "@/lib/data";
 import { useAuth } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import type { TestUser } from "@/lib/definitions";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -32,8 +34,7 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-
-export default function Home() {
+const LoginForm = () => {
   const router = useRouter();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = React.useState(false);
@@ -54,12 +55,10 @@ export default function Home() {
         const result = await signInWithPopup(auth, provider);
         const user = result.user;
 
-        // After successful sign-in, check if user exists or create a new one
         if (user && user.email) {
             let testUserData = getTestUser(user.email);
 
             if (!testUserData) {
-                // Create a new user profile if one doesn't exist
                 const newUser: TestUser = {
                     user: {
                         uid: user.uid,
@@ -79,7 +78,7 @@ export default function Home() {
                     },
                     creditScore: {
                         scoreId: `SCORE-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
-                        compositeScore: 300, // Starting score
+                        compositeScore: 300,
                         repaymentScore: 0,
                         incomeScore: 0,
                         loanUtilizationScore: 0,
@@ -116,7 +115,6 @@ export default function Home() {
   function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
     
-    // Default test credentials
     const defaultCredentials: Record<string, string> = {
         "rajesh.kumar@test.com": "rajesh.kumar@test.com",
         "priya.sharma@test.com": "priya.sharma@test.com",
@@ -124,7 +122,6 @@ export default function Home() {
         "sar@example.com": "12345678",
     };
 
-    // Credentials for users created via the form, stored in localStorage
     const dynamicCredentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
     
     const allCredentials = { ...defaultCredentials, ...dynamicCredentials };
@@ -153,6 +150,104 @@ export default function Home() {
   }
 
   return (
+    <>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input type="email" placeholder="name@example.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <div className="relative">
+                  <FormControl>
+                    <Input type={showPassword ? "text" : "password"} placeholder="********" {...field} />
+                  </FormControl>
+                  <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </Button>
+                </div>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? 'Signing In...' : 'Sign In'}
+          </Button>
+        </form>
+      </Form>
+
+      <div className="relative">
+          <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-card px-2 text-muted-foreground">
+              Or continue with
+              </span>
+          </div>
+      </div>
+      
+      <div className="space-y-4">
+          <Button variant="outline" className="w-full h-12 text-base" onClick={handleGoogleSignIn}>
+               <svg role="img" viewBox="0 0 24 24" className="mr-2 h-5 w-5">
+                  <path
+                  fill="currentColor"
+                  d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.3 1.63-4.5 1.63-5.52 0-10-4.48-10-10s4.48-10 10-10c3.04 0 5.25 1.22 6.84 2.72l-2.73 2.73c-.95-.9-2.17-1.48-4.11-1.48-3.41 0-6.18 2.8-6.18 6.19s2.77 6.19 6.18 6.19c3.96 0 5.79-2.6 6.12-3.92h-6.12v.01Z"
+                  ></path>
+              </svg>
+              Google
+          </Button>
+      </div>
+    </>
+  );
+};
+
+
+const DynamicLoginForm = dynamic(() => Promise.resolve(LoginForm), {
+    ssr: false,
+    loading: () => (
+        <div className="space-y-4">
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <div className="space-y-2">
+                <Skeleton className="h-4 w-1/4" />
+                <Skeleton className="h-10 w-full" />
+            </div>
+            <Skeleton className="h-10 w-full" />
+            <div className="relative py-2">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-card px-2 text-muted-foreground">
+                    Or continue with
+                    </span>
+                </div>
+            </div>
+             <Skeleton className="h-12 w-full" />
+        </div>
+    )
+});
+
+
+export default function Home() {
+  return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-gradient-to-br from-white to-blue-50 p-4">
       <div className="w-full max-w-sm animate-fade-in-up">
         <div className="flex flex-col items-center space-y-4 text-center">
@@ -166,68 +261,7 @@ export default function Home() {
         </div>
 
         <div className="p-6 space-y-4 bg-card/80 backdrop-blur-sm border rounded-lg shadow-lg mt-6">
-            
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="name@example.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <div className="relative">
-                        <FormControl>
-                          <Input type={showPassword ? "text" : "password"} placeholder="********" {...field} />
-                        </FormControl>
-                        <Button type="button" variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-7 w-7 text-muted-foreground" onClick={() => setShowPassword(!showPassword)}>
-                            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                        </Button>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? 'Signing In...' : 'Sign In'}
-                </Button>
-              </form>
-            </Form>
-
-            <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                    <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">
-                    Or continue with
-                    </span>
-                </div>
-            </div>
-            
-            <div className="space-y-4">
-                <Button variant="outline" className="w-full h-12 text-base" onClick={handleGoogleSignIn}>
-                     <svg role="img" viewBox="0 0 24 24" className="mr-2 h-5 w-5">
-                        <path
-                        fill="currentColor"
-                        d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.3 1.63-4.5 1.63-5.52 0-10-4.48-10-10s4.48-10 10-10c3.04 0 5.25 1.22 6.84 2.72l-2.73 2.73c-.95-.9-2.17-1.48-4.11-1.48-3.41 0-6.18 2.8-6.18 6.19s2.77 6.19 6.18 6.19c3.96 0 5.79-2.6 6.12-3.92h-6.12v.01Z"
-                        ></path>
-                    </svg>
-                    Google
-                </Button>
-            </div>
+            <DynamicLoginForm />
         </div>
 
         <div className="mt-4 text-center text-sm">
