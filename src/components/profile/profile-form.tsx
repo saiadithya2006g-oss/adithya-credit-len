@@ -36,9 +36,6 @@ const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email(),
   phoneNumber: z.string().min(1, "Phone number is required"),
-  dob: z.date({
-    required_error: "A date of birth is required.",
-  }),
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.string().min(1, "Business type is required"),
   yearsInBusiness: z.coerce.number().min(0, "Years in business must be a positive number"),
@@ -56,7 +53,6 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
       fullName: userData.user.fullName,
       email: userData.user.email,
       phoneNumber: userData.user.phoneNumber,
-      dob: new Date('1985-03-22'), // Example DOB
       businessName: userData.beneficiary.businessName,
       businessType: userData.beneficiary.businessType,
       yearsInBusiness: userData.beneficiary.yearsInBusiness,
@@ -146,50 +142,6 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                         </FormItem>
                     )}
                 />
-                 <FormField
-                    control={form.control}
-                    name="dob"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>Date of Birth</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={"outline"}
-                                className={cn(
-                                    "w-full pl-3 text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                )}
-                                >
-                                {field.value ? (
-                                    format(field.value, "dd-MM-yyyy")
-                                ) : (
-                                    <span>Pick a date</span>
-                                )}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                mode="single"
-                                captionLayout="dropdown-buttons"
-                                fromYear={1900}
-                                toYear={new Date().getFullYear()}
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                date > new Date() || date < new Date("1900-01-01")
-                                }
-                                initialFocus
-                            />
-                            </PopoverContent>
-                        </Popover>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
             </div>
         </div>
         
