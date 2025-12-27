@@ -107,6 +107,31 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
     router.refresh();
   };
 
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>, field: { onChange: (value: string) => void, value: string }) => {
+    let value = e.target.value.replace(/[^0-9]/g, '');
+    let formattedValue = '';
+
+    if (value.length > 0) {
+      formattedValue = value.substring(0, 2);
+    }
+    if (value.length > 2) {
+      formattedValue += '/' + value.substring(2, 4);
+    }
+    if (value.length > 4) {
+      formattedValue += '/' + value.substring(4, 8);
+    }
+
+    // This handles the backspace behavior
+    const prevValue = field.value;
+    if (formattedValue.length < prevValue.length && (prevValue.endsWith('/') || prevValue.endsWith(' '))) {
+      // If backspacing from a slash, remove the slash and the preceding number
+      field.onChange(formattedValue.slice(0, -1));
+    } else {
+      field.onChange(formattedValue);
+    }
+  };
+
+
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
@@ -159,7 +184,12 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                     <FormItem>
                       <FormLabel>Date of Birth</FormLabel>
                       <FormControl>
-                        <Input placeholder="DD/MM/YYYY" {...field} />
+                        <Input 
+                            placeholder="DD/MM/YYYY" 
+                            {...field}
+                            onChange={(e) => handleDateChange(e, field)}
+                            maxLength={10}
+                         />
                       </FormControl>
                       <FormDescription>
                         Please enter your date of birth in DD/MM/YYYY format.
