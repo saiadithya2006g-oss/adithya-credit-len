@@ -5,8 +5,7 @@ import Link from "next/link";
 import { MainNav } from "@/components/main-nav";
 import { RiskMonitor } from "@/components/dashboard/risk-monitor";
 import { AiSearch } from "@/components/ai-search";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Notifications } from "@/components/dashboard/notifications";
 
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -21,10 +20,11 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </Link>
             <MainNav />
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
             <div className="w-full max-w-xs sm:max-w-sm">
               <AiSearch />
             </div>
+            <Notifications />
             <UserNav />
           </div>
         </div>
