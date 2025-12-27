@@ -60,7 +60,7 @@ export function RiskClassificationCard({ currentRiskBand, score }: { currentRisk
                         return (
                             <div key={bandKey} className={cn(
                                 "rounded-lg p-4 border transition-all flex flex-col justify-between",
-                                isCurrent ? `${config.highlightColor} ring-2 shadow-lg` : "bg-background/50"
+                                isCurrent ? `${config.highlightColor} ring-2 shadow-lg scale-105` : "bg-background/50"
                             )}>
                                 <div>
                                     <div className={cn("flex items-center justify-between", config.color)}>
