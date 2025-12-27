@@ -14,6 +14,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -22,23 +23,26 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from 'next/navigation';
-import { Calendar } from "@/components/ui/calendar"
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover"
-import { Calendar as CalendarIcon } from "lucide-react";
-import { format } from "date-fns";
-import { cn } from "@/lib/utils";
+import { parse, isFuture, isExists, subYears } from "date-fns";
 
 const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email(),
   phoneNumber: z.string().min(1, "Phone number is required"),
-  dateOfBirth: z.date({
-    required_error: "A date of birth is required.",
-  }),
+  dateOfBirth: z.string().refine((dob) => {
+      const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+      return !isNaN(parsedDate.getTime());
+  }, "Please use the format DD/MM/YYYY.").refine((dob) => {
+      const [day, month, year] = dob.split('/').map(Number);
+      return isExists(year, month - 1, day);
+  }, "Please enter a valid date.").refine((dob) => {
+      const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+      return !isFuture(parsedDate);
+  }, "Date of birth cannot be in the future.").refine((dob) => {
+      const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
+      const fortyYearsAgo = subYears(new Date(), 40);
+      return parsedDate >= fortyYearsAgo;
+  }, "You must be within the last 40 years."),
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.string().min(1, "Business type is required"),
   yearsInBusiness: z.coerce.number().min(0, "Years in business must be a positive number"),
@@ -56,7 +60,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
       fullName: userData.user.fullName,
       email: userData.user.email,
       phoneNumber: userData.user.phoneNumber,
-      dateOfBirth: userData.user.dateOfBirth ? new Date(userData.user.dateOfBirth) : new Date(),
+      dateOfBirth: userData.user.dateOfBirth ? format(new Date(userData.user.dateOfBirth), "dd/MM/yyyy") : "",
       businessName: userData.beneficiary.businessName,
       businessType: userData.beneficiary.businessType,
       yearsInBusiness: userData.beneficiary.yearsInBusiness,
@@ -69,6 +73,8 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
         description: "Your information has been successfully saved.",
     });
 
+    const parsedDate = parse(data.dateOfBirth, 'dd/MM/yyyy', new Date());
+
     const existingUsers: TestUser[] = JSON.parse(localStorage.getItem('testUsers') || '[]');
     const userIndex = existingUsers.findIndex(u => u.user.email === userData.user.email);
     
@@ -78,7 +84,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
             ...userData.user,
             fullName: data.fullName,
             phoneNumber: data.phoneNumber,
-            dateOfBirth: data.dateOfBirth.toISOString().split('T')[0],
+            dateOfBirth: parsedDate.toISOString().split('T')[0],
         },
         beneficiary: {
             ...userData.beneficiary,
@@ -150,42 +156,14 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                   control={form.control}
                   name="dateOfBirth"
                   render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Date of birth</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={"outline"}
-                              className={cn(
-                                "w-full pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP")
-                              ) : (
-                                <span>Pick a date</span>
-                              )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            captionLayout="dropdown-buttons"
-                            fromYear={new Date().getFullYear() - 40}
-                            toYear={new Date().getFullYear()}
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) =>
-                              date > new Date() || date < new Date("1900-01-01")
-                            }
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
+                    <FormItem>
+                      <FormLabel>Date of Birth</FormLabel>
+                      <FormControl>
+                        <Input placeholder="DD/MM/YYYY" {...field} />
+                      </FormControl>
+                      <FormDescription>
+                        Please enter your date of birth in DD/MM/YYYY format.
+                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
