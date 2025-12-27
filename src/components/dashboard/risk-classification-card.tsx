@@ -2,10 +2,11 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ShieldCheck, ShieldQuestion, ShieldAlert, ShieldX } from "lucide-react";
 import type { ReactNode } from "react";
+import type { CreditScore } from "@/lib/definitions";
 
-type RiskBand = "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need";
+type RiskBand = CreditScore['riskBand'];
 
-const riskBandsConfig: Record<string, { title: string; recommendation: string; icon: ReactNode, color: string; highlightColor: string }> = {
+const riskBandsConfig: Record<RiskBand, { title: string; recommendation: string; icon: ReactNode, color: string; highlightColor: string }> = {
     "low_risk_high_need": {
         title: "Low Risk - High Need",
         recommendation: "Priority candidate for loans.",
@@ -37,8 +38,8 @@ const riskBandsConfig: Record<string, { title: string; recommendation: string; i
 };
   
 
-export function RiskClassificationCard({ currentRiskBand }: { currentRiskBand: RiskBand }) {
-    const riskCategoryKeys = Object.keys(riskBandsConfig);
+export function RiskClassificationCard({ currentRiskBand, score }: { currentRiskBand: RiskBand, score: number }) {
+    const riskCategoryKeys = Object.keys(riskBandsConfig) as RiskBand[];
     const currentCategoryKey = currentRiskBand;
 
     return (

@@ -32,7 +32,7 @@ export type CreditScore = {
   repaymentScore: number;
   incomeScore: number;
   loanUtilizationScore: number;
-  riskBand: "very_low_risk" | "low_risk_high_need" | "medium_risk" | "high_risk" | "very_high_risk";
+  riskBand: "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need";
   scoreDate: string;
 };
 

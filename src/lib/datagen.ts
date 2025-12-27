@@ -1,4 +1,4 @@
-import type { TestUser, MonthlyBill, ScoreHistory } from './definitions';
+import type { TestUser, MonthlyBill, ScoreHistory, CreditScore } from './definitions';
 
 // Pseudo-random number generator for deterministic results
 class PRNG {
@@ -94,11 +94,14 @@ function calculateCreditScore(monthlyBills: MonthlyBill[]): { score: number, rep
 }
 
 
-function getRiskBand(score: number): "very_low_risk" | "low_risk_high_need" | "medium_risk" | "high_risk" | "very_high_risk" {
-    if (score >= 750) return "very_low_risk";
-    if (score >= 650) return "low_risk_high_need";
-    if (score >= 550) return "medium_risk";
-    return "high_risk";
+function getRiskBand(score: number, need: 'high' | 'low'): CreditScore['riskBand'] {
+    const isLowRisk = score >= 650;
+
+    if (isLowRisk) {
+        return need === 'high' ? 'low_risk_high_need' : 'low_risk_low_need';
+    } else {
+        return need === 'high' ? 'high_risk_high_need' : 'high_risk_low_need';
+    }
 }
 
 export function generateDeterministicData(uid: string, email: string, fullName: string, createdAt: string, profileAvatar: string): TestUser {
@@ -172,6 +175,8 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
         });
     }
 
+    const need = prng.next(0,1) > 0.5 ? 'high' : 'low';
+
 
     const generatedUser: TestUser = {
         user: {
@@ -199,7 +204,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
             repaymentScore: finalScores.repaymentScore,
             incomeScore: finalScores.incomeScore,
             loanUtilizationScore: prng.nextInt(40, 90), // Placeholder
-            riskBand: getRiskBand(finalCreditScore),
+            riskBand: getRiskBand(finalCreditScore, need),
             scoreDate: new Date().toISOString(),
         },
         loans: [],
