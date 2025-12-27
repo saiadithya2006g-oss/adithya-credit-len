@@ -1,0 +1,76 @@
+import { ChangePasswordModal } from "@/components/profile/change-password-modal";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { getTestUser } from "@/lib/data";
+import { Camera } from "lucide-react";
+
+// This is a server component, but we are faking auth state for the demo.
+// In a real app, you would get the user session from the server.
+const MOCK_USER_EMAIL = "rajesh.kumar@test.com";
+
+export default function ProfilePage() {
+    const data = getTestUser(MOCK_USER_EMAIL);
+
+    if (!data) {
+        return (
+            <div className="container mx-auto">
+                <p>User data not found. Please log in.</p>
+            </div>
+        )
+    }
+
+    const { user, beneficiary } = data;
+     const userInitials = user.fullName
+        .split(" ")
+        .map((n) => n[0])
+        .join("");
+
+    return (
+        <div className="container mx-auto animate-fade-in-up">
+            <h1 className="text-3xl font-bold tracking-tight mb-8">Profile Management</h1>
+            <div className="grid gap-8 md:grid-cols-3">
+                <div className="md:col-span-1">
+                    <Card>
+                        <CardHeader className="items-center text-center">
+                            <div className="relative">
+                                <Avatar className="h-24 w-24 border-4 border-background shadow-md">
+                                    <AvatarImage src={`https://picsum.photos/seed/${user.profileAvatar}/96/96`} alt={user.fullName} data-ai-hint="profile avatar" />
+                                    <AvatarFallback className="text-3xl bg-primary text-primary-foreground">{userInitials}</AvatarFallback>
+                                </Avatar>
+                                <Button size="icon" variant="outline" className="absolute -bottom-2 -right-2 h-8 w-8 rounded-full">
+                                    <Camera className="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <CardTitle className="mt-4">{user.fullName}</CardTitle>
+                            <CardDescription>{user.email}</CardDescription>
+                        </CardHeader>
+                        <CardContent className="text-sm text-muted-foreground space-y-2">
+                             <div className="flex justify-between">
+                                <span>Beneficiary ID</span>
+                                <span className="font-medium text-foreground">{beneficiary.beneficiaryId}</span>
+                             </div>
+                             <div className="flex justify-between">
+                                <span>Account Status</span>
+                                <Badge variant="default" className="bg-green-100 text-green-800 hover:bg-green-100">Active</Badge>
+                             </div>
+                              <div className="flex justify-between">
+                                <span>Member Since</span>
+                                <span className="font-medium text-foreground">{new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long' })}</span>
+                             </div>
+                        </CardContent>
+                        <CardFooter className="flex-col space-y-2">
+                            <ChangePasswordModal />
+                            <Button variant="destructive" className="w-full">Delete Account</Button>
+                        </CardFooter>
+                    </Card>
+                </div>
+                <div className="md:col-span-2">
+                    <ProfileForm user={user} beneficiary={beneficiary} />
+                </div>
+            </div>
+        </div>
+    )
+}

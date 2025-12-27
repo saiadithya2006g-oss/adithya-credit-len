@@ -1,0 +1,58 @@
+export type User = {
+  uid: string;
+  email: string;
+  fullName: string;
+  phoneNumber: string;
+  dateOfBirth: string;
+  createdAt: string;
+  profileAvatar: string;
+};
+
+export type Beneficiary = {
+  beneficiaryId: string;
+  userId: string;
+  businessType: string;
+  businessName: string;
+  yearsInBusiness: number;
+  address: {
+    street: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+  };
+};
+
+export type CreditScore = {
+  scoreId: string;
+  compositeScore: number;
+  repaymentScore: number;
+  incomeScore: number;
+  loanUtilizationScore: number;
+  riskBand: "low_risk_high_need" | "low_risk_low_need" | "high_risk_high_need" | "high_risk_low_need";
+  scoreDate: string;
+};
+
+export type Loan = {
+  loanId: string;
+  loanAmount: number;
+  disbursementDate: string;
+  loanTenure: number;
+  repaymentStatus: "active" | "closed" | "overdue" | "on-time";
+  emiAmount: number;
+  emiPaid: number;
+  emiPending: number;
+};
+
+export type ScoreHistory = {
+  month: string;
+  score: number;
+};
+
+export type TestUser = {
+  user: User;
+  beneficiary: Beneficiary;
+  creditScore: CreditScore;
+  loans: Loan[];
+  scoreHistory: ScoreHistory[];
+};
