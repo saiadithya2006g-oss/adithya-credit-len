@@ -3,6 +3,7 @@ import { UserNav } from "@/components/dashboard/user-nav";
 import { Logo } from "@/components/logo";
 import Link from "next/link";
 import { MainNav } from "@/components/main-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 
 export default function AppLayout({ children }: { children: ReactNode }) {
@@ -18,7 +19,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <MainNav />
           </div>
           <div className="flex flex-1 items-center justify-end space-x-4">
-            <nav className="flex items-center space-x-1">
+            <nav className="flex items-center space-x-2">
+              <LanguageSwitcher />
               <UserNav />
             </nav>
           </div>

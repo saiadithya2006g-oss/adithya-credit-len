@@ -3,6 +3,8 @@ import { Inter } from 'next/font/google'
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import {NextIntlClientProvider} from 'next-intl';
+import {getMessages} from 'next-intl/server';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -15,17 +17,23 @@ export const metadata: Metadata = {
   description: 'AI/ML-based Credit Scoring Platform for NBCFDC',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
+  params: {locale}
 }: Readonly<{
   children: React.ReactNode;
+  params: {locale: string};
 }>) {
+  const messages = await getMessages();
+
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang={locale} suppressHydrationWarning className={inter.variable}>
       <body className="font-body antialiased">
-        <FirebaseClientProvider>
-          {children}
-        </FirebaseClientProvider>
+        <NextIntlClientProvider messages={messages}>
+          <FirebaseClientProvider>
+            {children}
+          </FirebaseClientProvider>
+        </NextIntlClientProvider>
         <Toaster />
       </body>
     </html>

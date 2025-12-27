@@ -1,16 +1,18 @@
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from 'next-intl/link';
+import { usePathname } from 'next-intl/client';
 import { cn } from '@/lib/utils';
-
-const navigation = [
-  { name: 'Dashboard', href: '/dashboard' },
-  { name: 'Profile', href: '/profile' },
-  { name: 'Billing', href: '/billing' },
-];
+import { useTranslations } from 'next-intl';
 
 export function MainNav() {
   const pathname = usePathname();
+  const t = useTranslations('MainNav');
+
+  const navigation = [
+    { name: t('dashboard'), href: '/dashboard' },
+    { name: t('profile'), href: '/profile' },
+    { name: t('billing'), href: '/billing' },
+  ];
 
   return (
     <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
@@ -20,7 +22,7 @@ export function MainNav() {
           href={item.href}
           className={cn(
             'transition-colors hover:text-primary',
-            pathname?.startsWith(item.href) ? 'text-foreground' : 'text-muted-foreground'
+            pathname === item.href ? 'text-foreground' : 'text-muted-foreground'
           )}
         >
           {item.name}

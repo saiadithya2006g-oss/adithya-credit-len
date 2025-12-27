@@ -1,0 +1,25 @@
+{
+  "UserNav": {
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "billing": "Billing",
+    "logout": "Log out"
+  },
+  "MainNav": {
+    "dashboard": "Dashboard",
+    "profile": "Profile",
+    "billing": "Billing"
+  },
+  "LanguageSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "hi": "Hindi",
+    "te": "Telugu"
+  },
+  "Header": {
+    "welcome": "Welcome, {userName}",
+    "beneficiaryId": "Beneficiary ID: {beneficiaryId}",
+    "dataRefreshed": "Data refreshed on {formattedDate}",
+    "loading": "Loading..."
+  }
+}

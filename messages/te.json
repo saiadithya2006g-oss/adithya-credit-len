@@ -1,0 +1,25 @@
+{
+  "UserNav": {
+    "dashboard": "డాష్బోర్డ్",
+    "profile": "ప్రొఫైల్",
+    "billing": "బిల్లింగ్",
+    "logout": "లాగ్ అవుట్"
+  },
+  "MainNav": {
+    "dashboard": "డాష్బోర్డ్",
+    "profile": "ప్రొఫైల్",
+    "billing": "బిల్లింగ్"
+  },
+  "LanguageSwitcher": {
+    "label": "భాష",
+    "en": "ఆంగ్ల",
+    "hi": "హిందీ",
+    "te": "తెలుగు"
+  },
+  "Header": {
+    "welcome": "స్వాగతం, {userName}",
+    "beneficiaryId": "లబ్ధిదారుని ID: {beneficiaryId}",
+    "dataRefreshed": "డేటా రిఫ్రెష్ చేయబడింది {formattedDate}",
+    "loading": "లోడ్ అవుతోంది..."
+  }
+}
