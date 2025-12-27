@@ -30,7 +30,7 @@ export function UserNav() {
   const auth = useAuth();
   
   // Initialize the hook with a key that is initially null.
-  const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
+  const [avatarSrc] = useLocalStorage<string>(
     user ? `avatar_${user.uid}` : 'avatar_null',
     ''
   );
@@ -45,20 +45,6 @@ export function UserNav() {
     }
     setLoading(false);
   }, []);
-
-  // Effect to update avatar when user changes
-  useEffect(() => {
-    if (user) {
-      const storedAvatar = localStorage.getItem(`avatar_${user.uid}`);
-      if (storedAvatar) {
-        setAvatarSrc(storedAvatar);
-      } else if (user.profileAvatar) {
-        // Fallback to picsum if no local avatar is set
-        setAvatarSrc(`https://picsum.photos/seed/${user.profileAvatar}/40/40`);
-      }
-    }
-  }, [user, setAvatarSrc]);
-
 
   const handleLogout = async () => {
     if(auth) {
@@ -86,8 +72,8 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10 bg-primary hover:scale-105 transition-transform">
-            <AvatarImage asChild src={avatarSrc || user.profileAvatar}>
-              <Image src={avatarSrc || user.profileAvatar} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
+            <AvatarImage asChild src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`}>
+              <Image src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
             </AvatarImage>
             <AvatarFallback className="bg-primary text-primary-foreground text-lg">
               {userInitials}

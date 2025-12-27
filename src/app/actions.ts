@@ -5,6 +5,11 @@ import {
   type PredictIncomeInput,
   type PredictIncomeOutput,
 } from "@/ai/flows/predict-income-from-consumption";
+import {
+  askCreditCoach,
+  type CreditCoachInput,
+} from "@/ai/flows/credit-coach-flow";
+
 
 export async function getIncomePrediction(
   data: PredictIncomeInput
@@ -22,5 +27,17 @@ export async function getIncomePrediction(
       confidenceLevel: 0,
       reasoning: 'An error occurred while processing your request. Please try again.'
     }
+  }
+}
+
+export async function getCreditCoachResponse(
+  data: CreditCoachInput
+): Promise<string> {
+  try {
+    const result = await askCreditCoach(data);
+    return result.answer;
+  } catch (error) {
+    console.error("Error in getCreditCoachResponse:", error);
+    return "I'm sorry, but I encountered an error while trying to answer your question. Please try again in a moment.";
   }
 }
