@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { getTestUser } from '@/lib/data';
 import type { TestUser } from '@/lib/definitions';
@@ -14,13 +14,17 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Camera } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
     const router = useRouter();
+    const { toast } = useToast();
     const [data, setData] = useState<TestUser | undefined>(undefined);
     const [loading, setLoading] = useState(true);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const [avatarSrc] = useLocalStorage<string>(
+    // This is safe because data is loaded before this hook is used.
+    const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
         `avatar_${data?.user.uid}`,
         ''
     );
@@ -40,23 +44,55 @@ export default function ProfilePage() {
         setLoading(false);
     }, [router]);
 
-    if (loading) {
+    const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            if (file.size > 2 * 1024 * 1024) { // 2MB limit
+                toast({
+                    variant: "destructive",
+                    title: "Image Too Large",
+                    description: "Please select an image smaller than 2MB.",
+                });
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const result = e.target?.result as string;
+                setAvatarSrc(result);
+                 toast({
+                    title: "Profile Picture Updated",
+                    description: "Your new avatar has been saved.",
+                });
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleCameraClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    if (loading || !data) {
         return (
             <div className="container mx-auto animate-fade-in-up">
                  <h1 className="text-3xl font-bold tracking-tight mb-8">Profile Management</h1>
-                <div className="grid md:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-3 gap-8 items-start">
                     <div className="md:col-span-1">
-                         <Card className="flex flex-col items-center p-6 space-y-4">
-                            <Skeleton className="h-32 w-32 rounded-full" />
-                            <Skeleton className="h-6 w-3/4" />
-                            <Skeleton className="h-4 w-1/2" />
-                             <div className="w-full pt-4 space-y-2 border-t mt-4">
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-full" />
-                                <Skeleton className="h-4 w-full" />
-                            </div>
-                            <Skeleton className="h-10 w-full mt-4" />
-                            <Skeleton className="h-10 w-full bg-destructive/50" />
+                         <Card>
+                            <CardContent className="pt-6 flex flex-col items-center space-y-2">
+                                <Skeleton className="h-32 w-32 rounded-full" />
+                                <Skeleton className="h-6 w-3/4 mt-4" />
+                                <Skeleton className="h-4 w-1/2" />
+                                <div className="w-full pt-4 space-y-4 border-t mt-4">
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-4 w-full" />
+                                    <Skeleton className="h-4 w-full" />
+                                </div>
+                                <div className="w-full space-y-2 pt-6">
+                                    <Skeleton className="h-10 w-full" />
+                                    <Skeleton className="h-10 w-full" />
+                                </div>
+                            </CardContent>
                         </Card>
                     </div>
                     <div className="md:col-span-2">
@@ -90,14 +126,6 @@ export default function ProfilePage() {
         );
     }
 
-    if (!data) {
-        return (
-            <div className="container mx-auto">
-                <p>User data not found. Please log in.</p>
-            </div>
-        );
-    }
-
     const userInitials = data.user.fullName
         .split(" ")
         .map((n) => n[0])
@@ -120,15 +148,23 @@ export default function ProfilePage() {
                              <div className="relative group">
                                  <Avatar className="h-32 w-32 border-4 border-background shadow-md">
                                      <AvatarImage asChild src={avatarSrc || `https://picsum.photos/seed/${data.user.profileAvatar}/128/128`}>
-                                         <Image src={avatarSrc || `https://picsum.photos/seed/${data.user.profileAvatar}/128/128`} alt={data.user.fullName} width={128} height={128} data-ai-hint="profile avatar" />
+                                         <Image src={avatarSrc || `https://picsum.photos/seed/${data.user.profileAvatar}/128/128`} alt={data.user.fullName} width={128} height={128} data-ai-hint="profile avatar" className="object-cover" />
                                     </AvatarImage>
                                     <AvatarFallback className="text-4xl bg-primary text-primary-foreground">
                                         {userInitials}
                                     </AvatarFallback>
                                 </Avatar>
-                                <Button variant="outline" size="icon" className="absolute bottom-2 right-2 h-8 w-8 rounded-full bg-background/80 group-hover:bg-background transition-opacity opacity-0 group-hover:opacity-100">
+                                <Button variant="outline" size="icon" className="absolute bottom-2 right-2 h-8 w-8 rounded-full bg-background/80 group-hover:bg-background transition-opacity opacity-0 group-hover:opacity-100 cursor-pointer" onClick={handleCameraClick}>
                                     <Camera className="h-4 w-4"/>
+                                    <span className="sr-only">Change profile picture</span>
                                 </Button>
+                                <input
+                                    type="file"
+                                    ref={fileInputRef}
+                                    onChange={handleAvatarChange}
+                                    className="hidden"
+                                    accept="image/png, image/jpeg, image/gif"
+                                />
                              </div>
                             <div className="text-center pt-2">
                                 <h2 className="text-2xl font-bold">{data.user.fullName}</h2>
