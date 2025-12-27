@@ -21,16 +21,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             </Link>
             <MainNav />
           </div>
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-4">
             <div className="w-full max-w-xs sm:max-w-sm">
               <AiSearch />
             </div>
-            <Link href="/billing" className={cn(
-              buttonVariants({ variant: "ghost", size: "sm" }),
-              "hidden sm:inline-flex"
-            )}>
-              Billing
-            </Link>
             <UserNav />
           </div>
         </div>

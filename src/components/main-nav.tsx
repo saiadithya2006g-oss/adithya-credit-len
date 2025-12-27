@@ -9,6 +9,7 @@ export function MainNav() {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
+    { name: 'Billing', href: '/billing' },
   ];
 
   return (
