@@ -35,10 +35,10 @@ import { cn } from "@/lib/utils";
 const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email(),
+  phoneNumber: z.string().min(1, "Phone number is required"),
   dateOfBirth: z.date({
     required_error: "A date of birth is required.",
   }),
-  phoneNumber: z.string().min(1, "Phone number is required"),
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.string().min(1, "Business type is required"),
   yearsInBusiness: z.coerce.number().min(0, "Years in business must be a positive number"),
@@ -55,8 +55,8 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
     defaultValues: {
       fullName: userData.user.fullName,
       email: userData.user.email,
-      dateOfBirth: userData.user.dateOfBirth ? new Date(userData.user.dateOfBirth) : new Date(),
       phoneNumber: userData.user.phoneNumber,
+      dateOfBirth: userData.user.dateOfBirth ? new Date(userData.user.dateOfBirth) : new Date(),
       businessName: userData.beneficiary.businessName,
       businessType: userData.beneficiary.businessType,
       yearsInBusiness: userData.beneficiary.yearsInBusiness,
@@ -135,6 +135,19 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                 />
                 <FormField
                   control={form.control}
+                  name="phoneNumber"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone Number</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Your phone number" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
                   name="dateOfBirth"
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
@@ -176,19 +189,6 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                       <FormMessage />
                     </FormItem>
                   )}
-                />
-                <FormField
-                    control={form.control}
-                    name="phoneNumber"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Phone Number</FormLabel>
-                        <FormControl>
-                            <Input placeholder="Your phone number" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
                 />
             </div>
         </div>
