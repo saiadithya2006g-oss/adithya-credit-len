@@ -30,6 +30,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import type { TestUser } from "@/lib/definitions";
 
+// It's best practice to define the schema outside of the component
+// to prevent it from being recreated on every render.
 const createAccountSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
     lastName: z.string().min(1, "Last name is required"),
