@@ -1,17 +1,15 @@
 'use client';
-import Link from 'next-intl/link';
-import { usePathname } from 'next-intl/navigation';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
-import { useTranslations } from 'next-intl';
 
 export function MainNav() {
   const pathname = usePathname();
-  const t = useTranslations('MainNav');
 
   const navigation = [
-    { name: t('dashboard'), href: '/dashboard' },
-    { name: t('profile'), href: '/profile' },
-    { name: t('billing'), href: '/billing' },
+    { name: 'Dashboard', href: '/dashboard' },
+    { name: 'Profile', href: '/profile' },
+    { name: 'Billing', href: '/billing' },
   ];
 
   return (
