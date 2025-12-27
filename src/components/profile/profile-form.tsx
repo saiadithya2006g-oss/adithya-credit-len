@@ -23,7 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from 'next/navigation';
-import { parse, isFuture, isExists, subYears } from "date-fns";
+import { parse, isFuture, isExists, subYears, format } from "date-fns";
 
 const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
