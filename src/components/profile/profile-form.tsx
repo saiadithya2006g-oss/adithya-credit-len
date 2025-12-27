@@ -118,18 +118,28 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                         <div className="space-y-4">
                             <h3 className="font-semibold text-lg">Business Details</h3>
                              <div className="grid md:grid-cols-2 gap-4">
-                                <FormField control={form.control} name="businessType" render={({ field }) => (
-                                    <FormItem><FormLabel>Business Type</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl><SelectTrigger><SelectValue placeholder="Select business type" /></SelectTrigger></FormControl>
+                                <FormField
+                                    control={form.control}
+                                    name="businessType"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Business Type</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                            <SelectValue placeholder="Select business type" />
+                                            </SelectTrigger>
+                                        </FormControl>
                                         <SelectContent>
                                             <SelectItem value="small_retail">Small Retail</SelectItem>
                                             <SelectItem value="tailoring_services">Tailoring Services</SelectItem>
                                             <SelectItem value="vegetable_vendor">Vegetable Vendor</SelectItem>
                                         </SelectContent>
-                                    </Select>
-                                    <FormMessage /></FormItem>
-                                )}/>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
                                  <FormField control={form.control} name="businessName" render={({ field }) => (
                                     <FormItem><FormLabel>Business Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                                 )}/>
