@@ -67,6 +67,101 @@ export let testUsers: TestUser[] = [
             { "billId": "BILL-R03", "type": "Loan EMI", "amount": 4800, "dueDate": "2025-01-01", "status": "due" }
         ]
     },
+     {
+        user: {
+            uid: 'U006',
+            email: 'sar.khan@test.com',
+            fullName: 'Sar Khan',
+            phoneNumber: '+91-9988776655',
+            createdAt: '2015-06-10T12:00:00Z',
+            profileAvatar: '6',
+            age: 31,
+            occupation: 'Carpenter',
+        },
+        beneficiary: {
+            beneficiaryId: 'NBCFDC-2015-006',
+            userId: 'U006',
+            businessType: 'carpentry',
+            businessName: "Khan's Fine Woods",
+            yearsInBusiness: 6,
+            address: {
+                street: '10 Artisan Lane',
+                city: 'Jaipur',
+                state: 'RJ',
+                postalCode: '302017',
+                country: 'India',
+            },
+        },
+        creditScore: {
+            scoreId: 'SCORE-2024-006',
+            compositeScore: 680,
+            repaymentScore: 85,
+            incomeScore: 75,
+            loanUtilizationScore: 88,
+            riskBand: 'low_risk_high_need',
+            scoreDate: '2024-06-30T00:00:00Z',
+        },
+        loans: [],
+        scoreHistory: [
+            { month: 'Jan 24', score: 660 },
+            { month: 'Feb 24', score: 665 },
+            { month: 'Mar 24', score: 670 },
+            { month: 'Apr 24', score: 672 },
+            { month: 'May 24', score: 678 },
+            { month: 'Jun 24', score: 680 },
+        ],
+        bills: [
+            { "billId": "BILL-S01", "type": "Electricity", "amount": 750, "dueDate": "2024-07-20", "status": "due" },
+            { "billId": "BILL-S02", "type": "Water", "amount": 220, "dueDate": "2024-07-22", "status": "due" },
+        ],
+    },
+    {
+        user: {
+            uid: 'U007',
+            email: 'rajesh.kumar@test.com',
+            fullName: 'Rajesh Kumar',
+            phoneNumber: '+91-9123456789',
+            createdAt: '2018-03-12T09:00:00Z',
+            profileAvatar: '7',
+            age: 28,
+            occupation: 'Delivery Driver',
+        },
+        beneficiary: {
+            beneficiaryId: 'NBCFDC-2018-007',
+            userId: 'U007',
+            businessType: 'logistics',
+            businessName: "Rajesh's Quick Delivery",
+            yearsInBusiness: 3,
+            address: {
+                street: '7 Speedy Gonzales Alley',
+                city: 'Bengaluru',
+                state: 'KA',
+                postalCode: '560001',
+                country: 'India',
+            },
+        },
+        creditScore: {
+            scoreId: 'SCORE-2024-007',
+            compositeScore: 580,
+            repaymentScore: 70,
+            incomeScore: 60,
+            loanUtilizationScore: 75,
+            riskBand: 'medium_risk',
+            scoreDate: '2024-06-30T00:00:00Z',
+        },
+        loans: [],
+        scoreHistory: [
+            { month: 'Jan 24', score: 550 },
+            { month: 'Feb 24', score: 560 },
+            { month: 'Mar 24', score: 555 },
+            { month: 'Apr 24', score: 570 },
+            { month: 'May 24', score: 575 },
+            { month: 'Jun 24', score: 580 },
+        ],
+        bills: [
+             { "billId": "BILL-T01", "type": "Mobile Recharge", "amount": 499, "dueDate": "2024-07-15", "status": "overdue" },
+        ],
+    },
 ];
 
 export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string }): TestUser | undefined => {

@@ -104,6 +104,7 @@ const LoginForm = () => {
         "anil.sharma@test.com": "password123",
         "lakshmi.bai@test.com": "password123",
         "sar.khan@test.com": "password123",
+        "rajesh.kumar@test.com": "password123",
     };
 
     const dynamicCredentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
