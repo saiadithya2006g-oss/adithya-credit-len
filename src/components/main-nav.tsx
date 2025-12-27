@@ -9,7 +9,6 @@ export function MainNav() {
   const navigation = [
     { name: 'Dashboard', href: '/dashboard' },
     { name: 'Profile', href: '/profile' },
-    { name: 'Billing', href: '/billing' },
   ];
 
   return (
@@ -20,7 +19,7 @@ export function MainNav() {
           href={item.href}
           className={cn(
             'transition-colors hover:text-primary',
-            pathname === item.href ? 'text-foreground' : 'text-muted-foreground'
+            pathname.startsWith(item.href) ? 'text-foreground' : 'text-muted-foreground'
           )}
         >
           {item.name}
