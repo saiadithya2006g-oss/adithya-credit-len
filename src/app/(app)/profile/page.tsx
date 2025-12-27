@@ -1,3 +1,5 @@
+
+'use client';
 import { ChangePasswordModal } from "@/components/profile/change-password-modal";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -6,13 +8,39 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { getTestUser } from "@/lib/data";
 import { Camera } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { TestUser } from "@/lib/definitions";
+import { useRouter } from "next/navigation";
 
-// This is a server component, but we are faking auth state for the demo.
-// In a real app, you would get the user session from the server.
-const MOCK_USER_EMAIL = "rajesh.kumar@test.com";
 
 export default function ProfilePage() {
-    const data = getTestUser(MOCK_USER_EMAIL);
+    const router = useRouter();
+    const [data, setData] = useState<TestUser | undefined>(undefined);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const loggedInUserEmail = localStorage.getItem("loggedInUser");
+        if (loggedInUserEmail) {
+            const testUserData = getTestUser(loggedInUserEmail);
+            if (testUserData) {
+                setData(testUserData);
+            } else {
+                 router.push('/');
+            }
+        } else {
+            router.push('/');
+        }
+        setLoading(false);
+    }, [router]);
+
+    if (loading) {
+        return (
+             <div className="container mx-auto">
+                <p>Loading profile...</p>
+            </div>
+        )
+    }
+
 
     if (!data) {
         return (

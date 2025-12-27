@@ -1,3 +1,5 @@
+
+'use client';
 import { Header } from "@/components/dashboard/header";
 import { CreditScoreGauge } from "@/components/dashboard/credit-score-gauge";
 import { CreditScoreMetrics } from "@/components/dashboard/credit-score-metrics";
@@ -6,13 +8,39 @@ import { RiskClassificationCard } from "@/components/dashboard/risk-classificati
 import { RecentLoansTable } from "@/components/dashboard/recent-loans-table";
 import { IncomeAssessmentCard } from "@/components/dashboard/income-assessment-card";
 import { getTestUser } from "@/lib/data";
+import { useEffect, useState } from "react";
+import type { TestUser } from "@/lib/definitions";
+import { useRouter } from "next/navigation";
 
-// This is a server component, but we are faking auth state for the demo.
-// In a real app, you would get the user session from the server.
-const MOCK_USER_EMAIL = "rajesh.kumar@test.com";
 
 export default function DashboardPage() {
-    const data = getTestUser(MOCK_USER_EMAIL);
+    const router = useRouter();
+    const [data, setData] = useState<TestUser | undefined>(undefined);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const loggedInUserEmail = localStorage.getItem("loggedInUser");
+        if (loggedInUserEmail) {
+            const testUserData = getTestUser(loggedInUserEmail);
+            if (testUserData) {
+                setData(testUserData);
+            } else {
+                router.push('/'); // User not found, redirect to login
+            }
+        } else {
+            router.push('/'); // Not logged in, redirect to login
+        }
+        setLoading(false);
+    }, [router]);
+
+    if (loading) {
+        // You can add a loading spinner here
+        return (
+             <div className="container mx-auto">
+                <p>Loading user data...</p>
+            </div>
+        )
+    }
 
     if (!data) {
         return (
