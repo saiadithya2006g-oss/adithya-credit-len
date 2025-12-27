@@ -37,6 +37,7 @@ const createAccountSchema = z.object({
     required_error: "Date of birth is required.",
   }),
   email: z.string().email("Please enter a valid email address"),
+  phoneNumber: z.string().min(10, "Please enter a valid 10-digit phone number"),
   password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
@@ -55,6 +56,7 @@ export default function CreateAccountPage() {
           firstName: "",
           lastName: "",
           email: "",
+          phoneNumber: "",
           password: "",
         },
     });
@@ -97,7 +99,7 @@ export default function CreateAccountPage() {
                                     name="firstName"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-primary">First Name</FormLabel>
+                                            <FormLabel>First Name</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="Rajesh" {...field} />
                                             </FormControl>
@@ -110,7 +112,7 @@ export default function CreateAccountPage() {
                                     name="lastName"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel className="text-primary">Last Name</FormLabel>
+                                            <FormLabel>Last Name</FormLabel>
                                             <FormControl>
                                                 <Input placeholder="Kumar" {...field} />
                                             </FormControl>
@@ -125,7 +127,7 @@ export default function CreateAccountPage() {
                                 name="dob"
                                 render={({ field }) => (
                                     <FormItem className="flex flex-col">
-                                    <FormLabel className="text-primary">Date of Birth</FormLabel>
+                                    <FormLabel>Date of Birth</FormLabel>
                                     <Popover>
                                         <PopoverTrigger asChild>
                                         <FormControl>
@@ -170,6 +172,19 @@ export default function CreateAccountPage() {
                                         <FormLabel className="text-primary">Email</FormLabel>
                                         <FormControl>
                                             <Input type="email" placeholder="rajesh.k@example.com" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="phoneNumber"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel className="text-primary">Phone Number</FormLabel>
+                                        <FormControl>
+                                            <Input type="tel" placeholder="+91 98765 43210" {...field} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
