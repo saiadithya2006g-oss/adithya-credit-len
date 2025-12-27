@@ -23,18 +23,26 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from 'next/navigation';
+import { Calendar } from "@/components/ui/calendar"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Calendar as CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
   email: z.string().email(),
   phoneNumber: z.string().min(1, "Phone number is required"),
+  dob: z.date({
+    required_error: "A date of birth is required.",
+  }),
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.string().min(1, "Business type is required"),
   yearsInBusiness: z.coerce.number().min(0, "Years in business must be a positive number"),
-  street: z.string().min(1, "Street address is required"),
-  city: z.string().min(1, "City is required"),
-  state: z.string().min(1, "State is required"),
-  postalCode: z.string().min(1, "Postal code is required"),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -49,13 +57,10 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
       fullName: userData.user.fullName,
       email: userData.user.email,
       phoneNumber: userData.user.phoneNumber,
+      dob: new Date('1985-03-22'), // Example DOB
       businessName: userData.beneficiary.businessName,
       businessType: userData.beneficiary.businessType,
       yearsInBusiness: userData.beneficiary.yearsInBusiness,
-      street: userData.beneficiary.address.street,
-      city: userData.beneficiary.address.city,
-      state: userData.beneficiary.address.state,
-      postalCode: userData.beneficiary.address.postalCode,
     },
   });
 
@@ -80,20 +85,13 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
             businessName: data.businessName,
             businessType: data.businessType,
             yearsInBusiness: data.yearsInBusiness,
-            address: {
-                ...userData.beneficiary.address,
-                street: data.street,
-                city: data.city,
-                state: data.state,
-                postalCode: data.postalCode,
-            }
+            // Address update is removed as it's not in the new form
         }
     };
     
     if (userIndex > -1) {
         existingUsers[userIndex] = updatedUser;
     } else {
-        // This case is for default users that are not in localStorage yet
         const defaultUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
         defaultUsers.push(updatedUser);
         localStorage.setItem('testUsers', JSON.stringify(defaultUsers));
@@ -107,67 +105,96 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Full Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Your full name" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
+        <div className="space-y-6">
+            <h3 className="text-lg font-semibold">Personal Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="fullName"
+                  render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                        <Input placeholder="Your email address" {...field} disabled />
-                    </FormControl>
-                    <FormMessage />
+                      <FormLabel>Full Name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Your full name" {...field} />
+                      </FormControl>
+                      <FormMessage />
                     </FormItem>
-                )}
-            />
+                  )}
+                />
+                <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Email</FormLabel>
+                        <FormControl>
+                            <Input placeholder="Your email address" {...field} disabled />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="phoneNumber"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Phone Number</FormLabel>
+                        <FormControl>
+                            <Input placeholder="Your phone number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="dob"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                        <FormLabel>Date of Birth</FormLabel>
+                        <Popover>
+                            <PopoverTrigger asChild>
+                            <FormControl>
+                                <Button
+                                variant={"outline"}
+                                className={cn(
+                                    "w-full pl-3 text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                )}
+                                >
+                                {field.value ? (
+                                    format(field.value, "dd-MM-yyyy")
+                                ) : (
+                                    <span>Pick a date</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                </Button>
+                            </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                disabled={(date) =>
+                                date > new Date() || date < new Date("1900-01-01")
+                                }
+                                initialFocus
+                            />
+                            </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+            </div>
         </div>
-
-        <FormField
-            control={form.control}
-            name="phoneNumber"
-            render={({ field }) => (
-                <FormItem>
-                <FormLabel>Phone Number</FormLabel>
-                <FormControl>
-                    <Input placeholder="Your phone number" {...field} />
-                </FormControl>
-                <FormMessage />
-                </FormItem>
-            )}
-        />
         
         <hr className="my-6"/>
 
-        <h3 className="text-lg font-medium">Business Information</h3>
         <div className="space-y-6">
-            <FormField
-                control={form.control}
-                name="businessName"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Business Name</FormLabel>
-                    <FormControl>
-                        <Input placeholder="Your business name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-            />
-
+            <h3 className="text-lg font-semibold">Business Details</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormField
                     control={form.control}
@@ -195,78 +222,31 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
                 />
                  <FormField
                     control={form.control}
-                    name="yearsInBusiness"
+                    name="businessName"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Years in Business</FormLabel>
+                        <FormLabel>Business Name</FormLabel>
                         <FormControl>
-                            <Input type="number" placeholder="e.g., 5" {...field} />
+                            <Input placeholder="Your business name" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                 />
             </div>
-        </div>
-
-        <hr className="my-6"/>
-
-        <h3 className="text-lg font-medium">Address</h3>
-        <div className="space-y-6">
-             <FormField
+            <FormField
                 control={form.control}
-                name="street"
+                name="yearsInBusiness"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Street Address</FormLabel>
+                    <FormLabel>Years in Business</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., 45 Market Road" {...field} />
+                        <Input type="number" placeholder="e.g., 5" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
                 )}
             />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                 <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g., Delhi" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>State</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g., DL" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="postalCode"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Postal Code</FormLabel>
-                        <FormControl>
-                            <Input placeholder="e.g., 110092" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
-            </div>
         </div>
 
         <Button type="submit" className="w-full md:w-auto">Save Changes</Button>
@@ -274,4 +254,3 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
     </Form>
   );
 }
-
