@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
+import type { TestUser } from "@/lib/definitions";
 
 
 const createAccountSchema = z.object({
@@ -63,10 +64,67 @@ export default function CreateAccountPage() {
 
     function onSubmit(values: CreateAccountFormValues) {
         setIsLoading(true);
-        console.log(values);
+        
+        // In a real app, this would be an API call to your backend.
+        // For this demo, we'll store the new user in localStorage.
+        const newUser: TestUser = {
+            user: {
+                uid: `user_${Math.random().toString(36).substr(2, 9)}`,
+                email: values.email,
+                fullName: `${values.firstName} ${values.lastName}`,
+                phoneNumber: values.phoneNumber,
+                dateOfBirth: values.dob.toISOString(),
+                createdAt: new Date().toISOString(),
+                profileAvatar: String(Math.floor(Math.random() * 10) + 1), // Random avatar seed
+            },
+            beneficiary: {
+                beneficiaryId: `NBCFDC-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
+                userId: '', // will be set to user.uid
+                businessType: 'not_set',
+                businessName: 'N/A',
+                yearsInBusiness: 0,
+                address: { street: '', city: '', state: '', postalCode: '', country: 'India' },
+            },
+            creditScore: { // Default empty state for new users
+                scoreId: `SCORE-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000)}`,
+                compositeScore: 0,
+                repaymentScore: 0,
+                incomeScore: 0,
+                loanUtilizationScore: 0,
+                riskBand: 'high_risk_low_need',
+                scoreDate: new Date().toISOString(),
+            },
+            loans: [],
+            scoreHistory: [],
+        };
+        newUser.beneficiary.userId = newUser.user.uid;
 
         // Simulate API call
         setTimeout(() => {
+            // Retrieve existing users from localStorage or initialize if not present
+            const existingUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
+            
+            // Check if user already exists
+            if (existingUsers.some((u: TestUser) => u.user.email === values.email)) {
+                 toast({
+                    variant: "destructive",
+                    title: "Account Creation Failed",
+                    description: "An account with this email already exists.",
+                });
+                setIsLoading(false);
+                return;
+            }
+            
+            // Add the new user
+            const updatedUsers = [...existingUsers, newUser];
+            localStorage.setItem('testUsers', JSON.stringify(updatedUsers));
+
+             // Store the new user's password separately (demo purpose only)
+            const credentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
+            credentials[values.email] = values.password;
+            localStorage.setItem('userCredentials', JSON.stringify(credentials));
+
+
             toast({
                 title: "Account Created!",
                 description: `Welcome, ${values.firstName}! You can now sign in.`,

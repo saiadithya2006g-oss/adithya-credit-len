@@ -54,16 +54,21 @@ export default function Home() {
   function onSubmit(values: LoginFormValues) {
     setIsLoading(true);
     
-    // Test credentials
-    const validCredentials: Record<string, string> = {
+    // Default test credentials
+    const defaultCredentials: Record<string, string> = {
         "rajesh.kumar@test.com": "rajesh.kumar@test.com",
         "priya.sharma@test.com": "priya.sharma@test.com",
         "amit.patel@test.com": "amit.patel@test.com",
         "sar@example.com": "12345678",
     };
 
+    // Credentials for users created via the form, stored in localStorage
+    const dynamicCredentials = JSON.parse(localStorage.getItem('userCredentials') || '{}');
+    
+    const allCredentials = { ...defaultCredentials, ...dynamicCredentials };
+    
     const userExists = getTestUser(values.email);
-    const expectedPassword = validCredentials[values.email];
+    const expectedPassword = allCredentials[values.email];
 
     setTimeout(() => {
       if (userExists && values.password === expectedPassword) {

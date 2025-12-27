@@ -1,3 +1,4 @@
+
 import type { TestUser } from './definitions';
 
 export const testUsers: TestUser[] = [
@@ -215,5 +216,18 @@ export const testUsers: TestUser[] = [
 ];
 
 export const getTestUser = (email: string) => {
-  return testUsers.find(u => u.user.email === email);
+    // First, check the hardcoded users
+    const hardcodedUser = testUsers.find(u => u.user.email === email);
+    if (hardcodedUser) {
+        return hardcodedUser;
+    }
+
+    // Then, check localStorage for dynamically created users
+    if (typeof window !== 'undefined') {
+        const storedUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
+        const storedUser = storedUsers.find((u: TestUser) => u.user.email === email);
+        if(storedUser) return storedUser;
+    }
+
+    return undefined;
 }
