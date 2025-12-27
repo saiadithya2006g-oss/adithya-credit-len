@@ -4,7 +4,6 @@ export type User = {
   email: string;
   fullName: string;
   phoneNumber: string;
-  dateOfBirth: string;
   createdAt: string;
   profileAvatar: string;
 };

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm } from "react-hook-form";
@@ -30,7 +31,6 @@ const profileSchema = z.object({
     fullName: z.string().min(1, "Full name is required"),
     email: z.string().email(),
     phoneNumber: z.string().min(10, "Phone number is required"),
-    dateOfBirth: z.string().optional(),
     businessType: z.string().min(1, "Business type is required"),
     businessName: z.string().min(1, "Business name is required"),
     yearsInBusiness: z.coerce.number().min(0),
@@ -63,7 +63,6 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
             fullName: user.fullName || "",
             email: user.email || "",
             phoneNumber: user.phoneNumber || "",
-            dateOfBirth: user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : "",
             businessType: beneficiary.businessType || "",
             businessName: beneficiary.businessName || "",
             yearsInBusiness: beneficiary.yearsInBusiness || 0,
@@ -111,9 +110,6 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                 )}/>
                                 <FormField control={form.control} name="phoneNumber" render={({ field }) => (
                                     <FormItem><FormLabel>Phone Number</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
-                                )}/>
-                                 <FormField control={form.control} name="dateOfBirth" render={({ field }) => (
-                                    <FormItem><FormLabel>Date of Birth</FormLabel><FormControl><Input type="date" {...field} /></FormControl><FormMessage /></FormItem>
                                 )}/>
                             </div>
                         </div>

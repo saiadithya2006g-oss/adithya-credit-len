@@ -4,15 +4,13 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { format } from "date-fns";
-import { Calendar as CalendarIcon, ArrowLeft, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Calendar } from "@/components/ui/calendar";
 import {
   Form,
   FormControl,
@@ -21,11 +19,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { Logo } from "@/components/logo";
 import type { TestUser } from "@/lib/definitions";
@@ -39,13 +32,6 @@ export default function CreateAccountPage() {
     const createAccountSchema = React.useMemo(() => z.object({
         firstName: z.string().min(1, "First name is required"),
         lastName: z.string().min(1, "Last name is required"),
-        dob: z.date({
-            required_error: "Date of birth is required.",
-        }).refine((date) => {
-            const eighteenYearsAgo = new Date();
-            eighteenYearsAgo.setFullYear(eighteenYearsAgo.getFullYear() - 18);
-            return date <= eighteenYearsAgo;
-        }, { message: "You must be at least 18 years old." }),
         email: z.string().email("Please enter a valid email address"),
         phoneNumber: z.string().min(10, "Please enter a valid 10-digit phone number"),
         password: z.string().min(8, "Password must be at least 8 characters long"),
@@ -75,7 +61,6 @@ export default function CreateAccountPage() {
                 email: values.email,
                 fullName: `${values.firstName} ${values.lastName}`,
                 phoneNumber: values.phoneNumber,
-                dateOfBirth: values.dob.toISOString(),
                 createdAt: new Date().toISOString(),
                 profileAvatar: String(Math.floor(Math.random() * 10) + 1), // Random avatar seed
             },
@@ -182,48 +167,6 @@ export default function CreateAccountPage() {
                                     )}
                                 />
                             </div>
-                            
-                            <FormField
-                                control={form.control}
-                                name="dob"
-                                render={({ field }) => (
-                                    <FormItem className="flex flex-col">
-                                    <FormLabel>Date of Birth</FormLabel>
-                                    <Popover>
-                                        <PopoverTrigger asChild>
-                                        <FormControl>
-                                            <Button
-                                            variant={"outline"}
-                                            className={cn(
-                                                "w-full pl-3 text-left font-normal",
-                                                !field.value && "text-muted-foreground"
-                                            )}
-                                            >
-                                            {field.value ? (
-                                                format(field.value, "PPP")
-                                            ) : (
-                                                <span>Pick a date</span>
-                                            )}
-                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                            </Button>
-                                        </FormControl>
-                                        </PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0" align="start">
-                                        <Calendar
-                                            mode="single"
-                                            selected={field.value}
-                                            onSelect={field.onChange}
-                                            disabled={(date) =>
-                                                date > new Date() || date < new Date("1900-01-01")
-                                            }
-                                            initialFocus
-                                        />
-                                        </PopoverContent>
-                                    </Popover>
-                                    <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
 
                             <FormField
                                 control={form.control}
