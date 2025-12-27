@@ -125,8 +125,8 @@ export function ProfileForm({ user, beneficiary }: ProfileFormProps) {
                                         <FormItem>
                                             <FormLabel>Business Type</FormLabel>
                                             <Select
+                                                value={field.value || ""}
                                                 onValueChange={field.onChange}
-                                                value={field.value}
                                             >
                                                 <FormControl>
                                                     <SelectTrigger>
