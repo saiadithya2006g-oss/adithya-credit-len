@@ -28,7 +28,7 @@ const loginSchema = z.object({
   email: z.string().email({ message: "Please enter a valid email address." }),
   password: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters long." }),
+    .min(1, { message: "Password is required." }),
   rememberMe: z.boolean().optional(),
 });
 
@@ -56,7 +56,7 @@ export function LoginForm() {
     setTimeout(() => {
       const user = getTestUser(values.email);
 
-      if (user && values.password === "Test@1234") {
+      if (user && values.password === values.email) {
         toast({
           title: "Login Successful",
           description: `Welcome back, ${user.user.fullName}!`,
