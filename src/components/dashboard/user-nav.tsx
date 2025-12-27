@@ -21,23 +21,36 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { getTestUser } from "@/lib/data";
 import type { User } from "@/lib/definitions";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 export function UserNav() {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // Use the custom hook to get the avatar and listen for changes
+  const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
+      `avatar_${user?.uid}`,
+      ''
+  );
+
   useEffect(() => {
-    // In a real app, this would be a call to a session provider or an API
     const loggedInUserEmail = localStorage.getItem("loggedInUser");
     if (loggedInUserEmail) {
       const testUserData = getTestUser(loggedInUserEmail);
       if (testUserData) {
         setUser(testUserData.user);
+        // Initialize the avatar from localStorage or set default
+        const storedAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
+        if (storedAvatar) {
+            // The useLocalStorage hook will already have the correct value
+        } else {
+          setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/40/40`);
+        }
       }
     }
     setLoading(false);
-  }, []);
+  }, [setAvatarSrc]);
 
   const handleLogout = () => {
     localStorage.removeItem("loggedInUser");
@@ -62,8 +75,8 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-10 w-10 rounded-full">
           <Avatar className="h-10 w-10 bg-primary hover:scale-105 transition-transform">
-            <AvatarImage asChild src={`https://picsum.photos/seed/${user.profileAvatar}/40/40`}>
-              <Image src={`https://picsum.photos/seed/${user.profileAvatar}/40/40`} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
+            <AvatarImage asChild src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`}>
+              <Image src={avatarSrc || `https://picsum.photos/seed/${user.profileAvatar}/40/40`} alt={user.fullName} width={40} height={40} data-ai-hint="profile avatar" />
             </AvatarImage>
             <AvatarFallback className="bg-primary text-primary-foreground text-lg">
               {userInitials}

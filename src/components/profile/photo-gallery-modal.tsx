@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 type PhotoGalleryModalProps = {
   children: ReactNode;
@@ -27,16 +28,14 @@ type PhotoGalleryModalProps = {
 
 export function PhotoGalleryModal({ children, userId, currentAvatar, onSelect }: PhotoGalleryModalProps) {
   const [open, setOpen] = useState(false);
-  const [gallery, setGallery] = useState<string[]>([]);
+  const [gallery] = useLocalStorage<string[]>(`gallery_${userId}`, []);
   const [selectedImage, setSelectedImage] = useState<string>(currentAvatar);
 
   useEffect(() => {
     if (open) {
-      const storedGallery = JSON.parse(localStorage.getItem(`gallery_${userId}`) || '[]');
-      setGallery(storedGallery);
       setSelectedImage(currentAvatar);
     }
-  }, [open, userId, currentAvatar]);
+  }, [open, currentAvatar]);
   
   useEffect(() => {
     setSelectedImage(currentAvatar);

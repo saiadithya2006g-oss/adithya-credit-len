@@ -12,36 +12,50 @@ import { useEffect, useState, useRef } from "react";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from "next/navigation";
 import { PhotoGalleryModal } from "@/components/profile/photo-gallery-modal";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 
 
 export default function ProfilePage() {
     const router = useRouter();
     const [data, setData] = useState<TestUser | undefined>(undefined);
     const [loading, setLoading] = useState(true);
-    const [avatarSrc, setAvatarSrc] = useState<string>('');
+    
+    // Defer reading from localStorage until the component has mounted
+    const [loggedInUserEmail, setLoggedInUserEmail] = useState<string | null>(null);
+    useEffect(() => {
+        setLoggedInUserEmail(localStorage.getItem("loggedInUser"));
+    }, []);
+
+    const [avatarSrc, setAvatarSrc] = useLocalStorage<string>(
+        `avatar_${data?.user.uid}`, 
+        ''
+    );
+
+    const [gallery, setGallery] = useLocalStorage<string[]>(
+        `gallery_${data?.user.uid}`,
+        []
+    );
+
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        const loggedInUserEmail = localStorage.getItem("loggedInUser");
         if (loggedInUserEmail) {
             const testUserData = getTestUser(loggedInUserEmail);
             if (testUserData) {
                 setData(testUserData);
-                // Check for custom avatar in localStorage first
-                const customAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
-                if (customAvatar) {
-                    setAvatarSrc(customAvatar);
-                } else {
-                    setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/96/96`);
+                // Initialize avatar from localStorage hook, fallback to default if not set
+                const currentAvatar = localStorage.getItem(`avatar_${testUserData.user.uid}`);
+                if (!currentAvatar) {
+                   setAvatarSrc(`https://picsum.photos/seed/${testUserData.user.profileAvatar}/96/96`);
                 }
             } else {
                  router.push('/');
             }
-        } else {
+        } else if(loggedInUserEmail === null) { // only redirect if checked and not found
             router.push('/');
         }
         setLoading(false);
-    }, [router]);
+    }, [router, loggedInUserEmail, setAvatarSrc]);
 
     const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
@@ -50,12 +64,9 @@ export default function ProfilePage() {
             reader.onload = (e) => {
                 const newAvatarSrc = e.target?.result as string;
                 setAvatarSrc(newAvatarSrc);
-                // Save to local storage for persistence
-                localStorage.setItem(`avatar_${data.user.uid}`, newAvatarSrc);
-                 // Also add to gallery
-                const gallery = JSON.parse(localStorage.getItem(`gallery_${data.user.uid}`) || '[]');
-                gallery.unshift(newAvatarSrc); // Add to the beginning
-                localStorage.setItem(`gallery_${data.user.uid}`, JSON.stringify(gallery.slice(0, 12))); // Keep only latest 12
+                // Also add to gallery
+                const newGallery = [newAvatarSrc, ...gallery.filter(img => img !== newAvatarSrc)];
+                setGallery(newGallery.slice(0,12));
             };
             reader.readAsDataURL(file);
         }
@@ -67,24 +78,12 @@ export default function ProfilePage() {
 
     const onSelectFromGallery = (imageSrc: string) => {
         setAvatarSrc(imageSrc);
-        if(data) {
-            localStorage.setItem(`avatar_${data.user.uid}`, imageSrc);
-        }
     }
 
-    if (loading) {
+    if (loading || !data) {
         return (
              <div className="container mx-auto">
                 <p>Loading profile...</p>
-            </div>
-        )
-    }
-
-
-    if (!data) {
-        return (
-            <div className="container mx-auto">
-                <p>User data not found. Please log in.</p>
             </div>
         )
     }
