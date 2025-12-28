@@ -43,7 +43,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <span className="font-bold text-lg text-white">Finance</span>
            </div>
         </SidebarHeader>
-        <SidebarContent>
+        <SidebarContent className="flex-1">
            <SidebarMenu>
             {navItems.map((item) => (
                <SidebarMenuItem key={item.name}>
@@ -68,7 +68,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset className="rounded-tl-2xl rounded-bl-2xl">
+      <SidebarInset>
         <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-sm">
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
             <SidebarTrigger className="md:hidden"/>
