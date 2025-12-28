@@ -24,22 +24,22 @@ export function CreditScoreChart({ scoreHistory }: CreditScoreChartProps) {
 
     if (difference > 0) {
       return (
-        <div className="flex items-center gap-2 text-green-600">
-          <ArrowUp className="h-5 w-5" />
+        <div className="flex items-center gap-2 text-green-700 bg-green-100 dark:text-green-200 dark:bg-green-900/50 rounded-full px-3 py-1 text-sm">
+          <ArrowUp className="h-4 w-4" />
           <span className="font-semibold">+{difference} points since last month</span>
         </div>
       );
     } else if (difference < 0) {
       return (
-        <div className="flex items-center gap-2 text-red-600">
-          <ArrowDown className="h-5 w-5" />
+        <div className="flex items-center gap-2 text-red-700 bg-red-100 dark:text-red-200 dark:bg-red-900/50 rounded-full px-3 py-1 text-sm">
+          <ArrowDown className="h-4 w-4" />
           <span className="font-semibold">{difference} points since last month</span>
         </div>
       );
     } else {
       return (
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Minus className="h-5 w-5" />
+        <div className="flex items-center gap-2 text-muted-foreground bg-muted rounded-full px-3 py-1 text-sm">
+          <Minus className="h-4 w-4" />
           <span className="font-semibold">No change since last month</span>
         </div>
       );
