@@ -5,11 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Search, Loader2, Bot, LifeBuoy, FileText, Mail } from 'lucide-react';
+import { Search, Loader2, Bot, LifeBuoy, FileText, Mail, ShieldCheck, AlertTriangle, Info, ShieldAlert } from 'lucide-react';
 import { getCreditCoachResponse } from '@/app/actions';
 import { getTestUser } from '@/lib/data';
 import type { TestUser } from '@/lib/definitions';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 const faqTopics = [
     {
@@ -36,6 +37,33 @@ const faqTopics = [
         value: "item-5",
         title: "How is my data used and kept private?",
         content: "We use your data strictly to calculate your credit score and provide you with financial insights. We are committed to your privacy and use advanced security measures to protect your information. We do not share your personal data with third parties without your explicit consent."
+    }
+];
+
+const awarenessTopics = [
+    {
+        icon: ShieldCheck,
+        title: "Verify Your Lender",
+        content: "Always check if the lender (Bank or NBFC) is registered with the RBI before sharing any documents or personal details. Legitimate lenders will be listed on the RBI website.",
+        type: "info"
+    },
+    {
+        icon: AlertTriangle,
+        title: "Beware of Upfront Fees",
+        content: "The RBI does not charge any fees for loan approvals. Be cautious of any lender who asks for an 'advance fee', 'processing fee', or 'commission' before the loan is disbursed.",
+        type: "warning"
+    },
+    {
+        icon: Info,
+        title: "Know Your Rights",
+        content: "As a borrower, you have the right to fair treatment, transparent pricing, and a clear loan agreement. Lenders cannot use aggressive or abusive recovery tactics.",
+        type: "info"
+    },
+    {
+        icon: ShieldAlert,
+        title: "Protect Your Personal Information",
+        content: "Never share your KYC documents, Aadhaar, or bank details on unverified loan apps or with unknown individuals. This can lead to identity theft and financial fraud.",
+        type: "warning"
     }
 ];
 
@@ -96,6 +124,7 @@ export default function HelpPage() {
                  <div className="grid md:grid-cols-3 gap-8">
                     <div className="md:col-span-2 space-y-8">
                          <Skeleton className="h-48 w-full" />
+                         <Skeleton className="h-64 w-full" />
                          <Skeleton className="h-64 w-full" />
                     </div>
                     <div className="md:col-span-1 space-y-8">
@@ -169,6 +198,31 @@ export default function HelpPage() {
                             </Accordion>
                         </CardContent>
                     </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>RBI Awareness & Financial Safety</CardTitle>
+                            <CardDescription>Important information to keep you safe from financial fraud.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {awarenessTopics.map((item, index) => (
+                                <div key={index} className={cn("flex items-start gap-4 p-4 rounded-lg border", {
+                                    "bg-blue-50 border-blue-200 dark:bg-blue-900/20 dark:border-blue-800": item.type === "info",
+                                    "bg-amber-50 border-amber-200 dark:bg-amber-900/20 dark:border-amber-800": item.type === "warning",
+                                })}>
+                                     <item.icon className={cn("h-6 w-6 mt-1 flex-shrink-0", {
+                                        "text-blue-500": item.type === "info",
+                                        "text-amber-500": item.type === "warning",
+                                     })} />
+                                    <div className="flex-1">
+                                        <p className="font-semibold">{item.title}</p>
+                                        <p className="text-sm text-muted-foreground">{item.content}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+
                 </div>
                 <div className="md:col-span-1 space-y-8">
                     <Card>
