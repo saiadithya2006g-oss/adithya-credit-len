@@ -11,7 +11,6 @@ import { useEffect, useState } from "react";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from "next/navigation";
 import { ScoringBreakdown } from "@/components/dashboard/scoring-breakdown";
-import { VerificationStatusCard } from "@/components/dashboard/verification-status-card";
 
 
 export default function DashboardPage() {
@@ -71,10 +70,9 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            <div className="mt-8 grid gap-8 lg:grid-cols-3">
+            <div className="mt-8 grid gap-8 lg:grid-cols-2">
                  <RiskClassificationCard currentRiskBand={creditScore.riskBand} score={creditScore.compositeScore}/>
                  <IncomeAssessmentCard />
-                 <VerificationStatusCard />
             </div>
 
             <div className="mt-8">

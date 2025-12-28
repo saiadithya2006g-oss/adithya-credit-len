@@ -18,7 +18,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from "@/components/ui/sidebar";
-import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy, Landmark } from "lucide-react";
+import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy, Landmark, ShieldCheck } from "lucide-react";
 import { usePathname } from 'next/navigation';
 
 
@@ -27,6 +27,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: Home },
     { name: 'Analytics', href: '/analytics', icon: BarChart2 },
+    { name: 'Verification', href: '/verification', icon: ShieldCheck },
     { name: 'Billing', href: '/billing', icon: Wallet },
     { name: 'Active Loans', href: '/active-loans', icon: Landmark },
     { name: 'Profile', href: '/profile', icon: User },
