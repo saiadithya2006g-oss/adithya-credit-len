@@ -18,7 +18,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from "@/components/ui/sidebar";
-import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy, Landmark, ShieldCheck } from "lucide-react";
+import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy, Landmark, ShieldCheck, PiggyBank } from "lucide-react";
 import { usePathname } from 'next/navigation';
 
 
@@ -29,6 +29,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     { name: 'Analytics', href: '/analytics', icon: BarChart2 },
     { name: 'Verification', href: '/verification', icon: ShieldCheck },
     { name: 'Billing', href: '/billing', icon: Wallet },
+    { name: 'Savings', href: '/savings', icon: PiggyBank },
     { name: 'Active Loans', href: '/active-loans', icon: Landmark },
     { name: 'Profile', href: '/profile', icon: User },
     { name: 'Help & Support', href: '/help', icon: LifeBuoy },
