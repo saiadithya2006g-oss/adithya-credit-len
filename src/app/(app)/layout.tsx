@@ -37,7 +37,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <Sidebar>
         <SidebarHeader>
            <div className="flex items-center gap-2">
-            <Logo className="h-7 w-7 text-white" />
+            <Logo className="h-7 w-7" />
             <span className="font-bold text-lg text-white">Finance</span>
            </div>
         </SidebarHeader>
