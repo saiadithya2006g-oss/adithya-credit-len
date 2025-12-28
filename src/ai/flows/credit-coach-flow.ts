@@ -65,8 +65,8 @@ const prompt = ai.definePrompt({
   - Repayment Score: {{{creditData.repaymentScore}}}/100
   - Income Score: {{{creditData.incomeScore}}}/100
   - Loan Utilization Score: {{{creditData.loanUtilizationScore}}}/100
-  - Score Trend: {{#each creditData.scoreHistory}} ({{month}}: {{score}}) {{/each}}
-  - Loan History: {{#if creditData.loans.length}} {{#each creditData.loans}}Loan of {{loanAmount}} with status '{{repaymentStatus}}'. {{/each}} {{else}} No active loans. {{/if}}
+  - Score Trend: {{#if creditData.scoreHistory}}{{#each creditData.scoreHistory}} ({{month}}: {{score}}) {{/each}}{{else}}No score history available.{{/if}}
+  - Loan History: {{#if creditData.loans}}{{#each creditData.loans}}Loan of {{loanAmount}} with status '{{repaymentStatus}}'. {{/each}}{{else}}No active loans.{{/if}}
 
   Your Task:
   1.  Analyze the user's question and their data.
