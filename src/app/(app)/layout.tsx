@@ -18,7 +18,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from "@/components/ui/sidebar";
-import { Home, User, Settings, LogOut, Wallet, BarChart2 } from "lucide-react";
+import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy } from "lucide-react";
 import { usePathname } from 'next/navigation';
 
 
@@ -29,6 +29,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     { name: 'Analytics', href: '/analytics', icon: BarChart2 },
     { name: 'Billing', href: '/billing', icon: Wallet },
     { name: 'Profile', href: '/profile', icon: User },
+    { name: 'Help & Support', href: '/help', icon: LifeBuoy },
     { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
