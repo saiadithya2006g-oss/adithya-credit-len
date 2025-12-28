@@ -21,7 +21,7 @@ const hardcodedBills: Record<string, Bill[]> = {
 }
 
 
-export let testUsers: Omit<TestUser, 'bills'>[] = [
+export let testUsers: TestUser[] = [
     // Ravi Kumar's data is kept as a baseline example.
     {
         "user": {
@@ -31,10 +31,7 @@ export let testUsers: Omit<TestUser, 'bills'>[] = [
             "phoneNumber": "+91-9876543210",
             "dateOfBirth": "1990-05-15",
             "createdAt": "2013-01-01T10:30:00Z",
-            "profileAvatar": "1",
-            "age": 34,
-            "occupation": "Electrician",
-            "annualIncome": 240000
+            "profileAvatar": "1"
         },
         "beneficiary": {
             "beneficiaryId": "NBCFDC-2013-001",
@@ -88,9 +85,7 @@ export let testUsers: Omit<TestUser, 'bills'>[] = [
             phoneNumber: '+91-9988776655',
             dateOfBirth: "1993-02-20",
             createdAt: '2015-06-10T12:00:00Z',
-            profileAvatar: '6',
-            age: 31,
-            occupation: 'Carpenter',
+            profileAvatar: '6'
         },
         beneficiary: {
             beneficiaryId: 'NBCFDC-2015-006',
@@ -133,9 +128,7 @@ export let testUsers: Omit<TestUser, 'bills'>[] = [
             phoneNumber: '+91-9123456789',
             dateOfBirth: "1996-11-30",
             createdAt: '2018-03-12T09:00:00Z',
-            profileAvatar: '7',
-            age: 28,
-            occupation: 'Delivery Driver',
+            profileAvatar: '7'
         },
         beneficiary: {
             beneficiaryId: 'NBCFDC-2018-007',
@@ -174,30 +167,8 @@ export let testUsers: Omit<TestUser, 'bills'>[] = [
 
 type FullTestUser = TestUser & { bills: Bill[] };
 
-export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): FullTestUser | undefined => {
-    // For server-side rendering, return hardcoded data if available.
-    if (typeof window === 'undefined') {
-        const user = testUsers.find(u => u.user.email === email);
-        if (!user) return undefined;
-        return {
-            ...user,
-            bills: hardcodedBills[email] || []
-        };
-    }
-    
-    const userKey = `user_${email}`;
-    const storedUserRaw = localStorage.getItem(userKey);
-
-    // If user exists in localStorage, return that.
-    if (storedUserRaw) {
-        const user = JSON.parse(storedUserRaw) as TestUser;
-         return {
-            ...user,
-            bills: hardcodedBills[email] || []
-        };
-    }
-
-    // Check hardcoded users as a fallback.
+export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): FullTestUser => {
+    // Check hardcoded users first.
     const hardcodedUser = testUsers.find(u => u.user.email === email);
     if (hardcodedUser) {
          return {
@@ -205,41 +176,51 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
             bills: hardcodedBills[email] || []
         };
     }
+    
+    // For any other user, generate data deterministically on the fly.
+    // This uses the provided details or creates new ones.
+    const uid = userDetails?.uid || `user_${email.split('@')[0]}`;
+    const fullName = userDetails?.fullName || 'New User';
+    const createdAt = userDetails?.createdAt || new Date().toISOString();
+    const profileAvatar = userDetails?.profileAvatar || String(email.length % 10 + 1);
+    const dateOfBirth = userDetails?.dateOfBirth || new Date(1995, 5, 15).toISOString();
 
-    // If no user found and userDetails are provided, generate a new user.
-    if (userDetails) {
-        console.log(`Generating new data for ${email}`);
-        const newUserData = generateDeterministicData(userDetails.uid, email, userDetails.fullName, userDetails.createdAt, userDetails.profileAvatar);
-        // Add DOB to the newly generated user
-        if(userDetails.dateOfBirth) {
-            newUserData.user.dateOfBirth = userDetails.dateOfBirth;
-        }
-        addTestUser(newUserData);
-        return {
-            ...newUserData,
-            bills: [] // New users have no bill history initially
-        };
+    const newUserData = generateDeterministicData(uid, email, fullName, createdAt, profileAvatar);
+    if(dateOfBirth) {
+        newUserData.user.dateOfBirth = dateOfBirth;
     }
 
-    return undefined;
+    return {
+        ...newUserData,
+        bills: hardcodedBills[email] || []
+    };
 };
 
 
-export const addTestUser = (newUser: TestUser) => {
+export const addTestUser = (newUser: {email: string, fullName: string, dateOfBirth: string, uid: string, createdAt: string, profileAvatar: string}) => {
     if (typeof window !== 'undefined') {
-        const userKey = `user_${newUser.user.email}`;
-        const existingUser = localStorage.getItem(userKey);
-        const hardcodedUserExists = testUsers.some(u => u.user.email === newUser.user.email);
+        const userExists = localStorage.getItem(`user_exists_${newUser.email}`);
+        const hardcodedUserExists = testUsers.some(u => u.user.email === newUser.email);
 
-        if (!existingUser && !hardcodedUserExists) {
-             localStorage.setItem(userKey, JSON.stringify(newUser));
+        if (!userExists && !hardcodedUserExists) {
+             // We only need to know that the user was created.
+             // The full data will be generated on the fly by getTestUser.
+             localStorage.setItem(`user_exists_${newUser.email}`, "true");
         }
     }
 };
 
 export const updateUser = (updatedUser: TestUser) => {
      if (typeof window !== 'undefined') {
-        const userKey = `user_${updatedUser.user.email}`;
-        localStorage.setItem(userKey, JSON.stringify(updatedUser));
+        // Find if this is a hardcoded user
+        const index = testUsers.findIndex(u => u.user.email === updatedUser.user.email);
+        if (index !== -1) {
+            testUsers[index] = updatedUser;
+        } else {
+            // For dynamically created users, we can just update the "exists" flag if needed,
+            // but the deterministic generation means we don't need to store the object.
+            // If you wanted to persist changes for dynamic users, you would need a different strategy.
+            console.log("Update logic for dynamic users can be implemented here if needed.");
+        }
     }
 }

@@ -1,4 +1,5 @@
 
+
 export type User = {
   uid: string;
   email: string;
@@ -7,10 +8,6 @@ export type User = {
   dateOfBirth?: string; // Can be optional
   createdAt: string;
   profileAvatar: string;
-  age?: number;
-  occupation?: string;
-  annualIncome?: number;
-  region?: 'rural' | 'semi-urban' | 'urban';
 };
 
 export type Beneficiary = {

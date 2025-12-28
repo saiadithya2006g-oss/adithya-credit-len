@@ -1,4 +1,5 @@
 
+
 import type { TestUser, MonthlyBill, ScoreHistory, CreditScore } from './definitions';
 
 // Pseudo-random number generator for deterministic results
@@ -88,7 +89,7 @@ function calculateCreditScore(monthlyBills: MonthlyBill[]): { score: number, rep
     const score = 300 + (repaymentScore * 2.5) + (incomeScore * 2) - (latePayments * 5) - (missedPayments * 20);
 
     return {
-        score: Math.max(300, Math.min(900, Math.round(score))),
+        score: Math.max(300, Math.min(850, Math.round(score))),
         repaymentScore: Math.round(repaymentScore),
         incomeScore: Math.round(incomeScore),
     };
@@ -111,7 +112,6 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
     const endYear = new Date().getFullYear();
     
     const monthlyBills: MonthlyBill[] = [];
-    const scoreHistory: ScoreHistory[] = [];
 
     // Base values modified by PRNG
     const baseElectricity = prng.nextInt(300, 800);
@@ -120,7 +120,6 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
     const initialDiscipline = prng.next(0.6, 0.85); // Starting on-time payment probability
 
     for (let year = startYear; year <= endYear; year++) {
-        const yearBills: MonthlyBill[] = [];
         // Simulate improving discipline over time
         const discipline = initialDiscipline + ((year - startYear) / (endYear - startYear)) * (0.98 - initialDiscipline);
 
@@ -141,7 +140,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
                         delayDays = prng.nextInt(1, 15);
                     }
                 }
-                return { amount, status, delayDays };
+                return { amount: Math.round(amount), status, delayDays };
             };
 
             const bill: MonthlyBill = {
@@ -152,12 +151,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
                 mobile: createPayment(baseMobile),
             };
             monthlyBills.push(bill);
-            yearBills.push(bill);
         }
-        
-        // Calculate score at the end of each year for history
-        const yearlyScore = calculateCreditScore(monthlyBills).score;
-        scoreHistory.push({ month: String(year), score: yearlyScore });
     }
 
     const finalScores = calculateCreditScore(monthlyBills);
@@ -165,7 +159,6 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
 
     // Generate recent score history for the chart (last 12 months)
     const recentScoreHistory: ScoreHistory[] = [];
-    const last12MonthsBills = monthlyBills.slice(-12);
     for(let i=0; i<12; i++){
         const monthBills = monthlyBills.slice(0, monthlyBills.length - 12 + i + 1);
         const monthDate = new Date();
@@ -187,12 +180,9 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
             phoneNumber: `+91-${prng.nextInt(6,9)}${String(prng.nextInt(100000000, 999999999)).padStart(9,'0')}`,
             createdAt: createdAt,
             profileAvatar: profileAvatar,
-            age: prng.nextInt(18, 60),
-            occupation: occupations[prng.nextInt(0, occupations.length - 1)],
-            region: regions[prng.nextInt(0, regions.length - 1)],
         },
         beneficiary: {
-            beneficiaryId: `NBCFDC-${new Date().getFullYear()}-${prng.nextInt(1000, 9999)}`,
+            beneficiaryId: `NBCFDC-${new Date(createdAt).getFullYear()}-${String(prng.nextInt(1000, 9999)).padStart(4, '0')}`,
             userId: uid,
             businessType: 'not_set',
             businessName: 'N/A',
@@ -208,7 +198,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
             riskBand: getRiskBand(finalCreditScore, need),
             scoreDate: new Date().toISOString(),
         },
-        loans: [],
+        loans: [], // Start with no loans for new users
         scoreHistory: recentScoreHistory,
     };
 

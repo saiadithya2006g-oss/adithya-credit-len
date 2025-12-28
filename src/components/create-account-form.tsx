@@ -1,3 +1,4 @@
+
 'use client';
 import * as React from "react";
 import { useForm } from "react-hook-form";
@@ -37,9 +38,9 @@ const createAccountSchema = z.object({
         return !isFuture(parsedDate);
     }, "Date of birth cannot be in the future.").refine((dob) => {
         const parsedDate = parse(dob, 'dd/MM/yyyy', new Date());
-        const fortyYearsAgo = subYears(new Date(), 40);
-        return parsedDate >= fortyYearsAgo;
-    }, "You must be within the last 40 years."),
+        const eightyYearsAgo = subYears(new Date(), 80);
+        return parsedDate >= eightyYearsAgo;
+    }, "Please enter a valid birth year."),
     password: z.string().min(8, "Password must be at least 8 characters long"),
 });
 
@@ -67,17 +68,11 @@ export function CreateAccountForm() {
         setIsLoading(true);
         
         const parsedDate = parse(values.dateOfBirth, 'dd/MM/yyyy', new Date());
-
-        const existingUser = getTestUser(values.email, {
-            uid: `user_${Math.random().toString(36).substr(2, 9)}`,
-            fullName: `${values.firstName} ${values.lastName}`,
-            createdAt: new Date().toISOString(),
-            profileAvatar: String(Math.floor(Math.random() * 10) + 1),
-            dateOfBirth: parsedDate.toISOString().split('T')[0]
-        });
+        
+        const userExists = localStorage.getItem(`user_exists_${values.email}`);
 
         setTimeout(() => {
-            if (!existingUser.user.fullName.includes("New User") && existingUser.user.email === values.email) {
+            if (userExists) {
                  toast({
                     variant: "destructive",
                     title: "Account Creation Failed",
@@ -91,6 +86,14 @@ export function CreateAccountForm() {
             credentials[values.email] = values.password;
             localStorage.setItem('userCredentials', JSON.stringify(credentials));
 
+            addTestUser({
+                email: values.email,
+                fullName: `${values.firstName} ${values.lastName}`,
+                dateOfBirth: parsedDate.toISOString(),
+                uid: `user_${Math.random().toString(36).substr(2, 9)}`,
+                createdAt: new Date().toISOString(),
+                profileAvatar: String(Math.floor(Math.random() * 10) + 1),
+            });
 
             toast({
                 title: "Account Created!",
