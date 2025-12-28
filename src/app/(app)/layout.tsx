@@ -18,7 +18,7 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from "@/components/ui/sidebar";
-import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy } from "lucide-react";
+import { Home, User, Settings, LogOut, Wallet, BarChart2, LifeBuoy, Landmark } from "lucide-react";
 import { usePathname } from 'next/navigation';
 
 
@@ -28,6 +28,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     { name: 'Dashboard', href: '/dashboard', icon: Home },
     { name: 'Analytics', href: '/analytics', icon: BarChart2 },
     { name: 'Billing', href: '/billing', icon: Wallet },
+    { name: 'Active Loans', href: '/active-loans', icon: Landmark },
     { name: 'Profile', href: '/profile', icon: User },
     { name: 'Help & Support', href: '/help', icon: LifeBuoy },
     { name: 'Settings', href: '/settings', icon: Settings },
@@ -67,7 +68,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
-      <SidebarInset>
+      <SidebarInset className="rounded-tl-2xl rounded-bl-2xl">
         <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-sm">
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
             <SidebarTrigger className="md:hidden"/>
