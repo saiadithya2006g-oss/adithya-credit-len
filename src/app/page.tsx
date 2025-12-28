@@ -91,6 +91,9 @@ const LoginForm = () => {
         if (error.code === 'auth/operation-not-allowed') {
             description = "Google Sign-In is not enabled for this project. Please contact support.";
         }
+        if (error.code === 'auth/popup-blocked') {
+            description = "The sign-in popup was blocked by your browser. Please allow popups for this site and try again.";
+        }
         toast({
             variant: "destructive",
             title: "Google Sign-In Failed",
@@ -291,5 +294,7 @@ export default function Home() {
     </main>
   );
 }
+
+    
 
     
