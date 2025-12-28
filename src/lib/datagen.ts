@@ -105,7 +105,7 @@ function getRiskBand(score: number, need: 'high' | 'low'): CreditScore['riskBand
     }
 }
 
-export function generateDeterministicData(uid: string, email: string, fullName: string, createdAt: string, profileAvatar: string): Omit<TestUser, 'monthlyBills'> {
+export function generateDeterministicData(uid: string, email: string, fullName: string, createdAt: string, profileAvatar: string): TestUser {
     const prng = new PRNG(uid);
     const startYear = new Date(createdAt).getFullYear() - prng.nextInt(1, 5); // User exists for 1-5 years before signup
     const endYear = new Date().getFullYear();
@@ -179,7 +179,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
     const need = prng.next(0,1) > 0.5 ? 'high' : 'low';
 
 
-    const generatedUser: Omit<TestUser, 'monthlyBills'> = {
+    const generatedUser: TestUser = {
         user: {
             uid: uid,
             email: email,
@@ -210,7 +210,6 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
         },
         loans: [],
         scoreHistory: recentScoreHistory,
-        bills: [],
     };
 
     return generatedUser;

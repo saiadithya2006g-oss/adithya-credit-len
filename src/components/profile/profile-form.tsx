@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import type { TestUser } from "@/lib/definitions";
 import { useRouter } from 'next/navigation';
 import { parse, isFuture, isExists, subYears, format } from "date-fns";
+import { updateUser } from "@/lib/data";
 
 const profileSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
@@ -75,9 +76,6 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
 
     const parsedDate = parse(data.dateOfBirth, 'dd/MM/yyyy', new Date());
 
-    const existingUsers: TestUser[] = JSON.parse(localStorage.getItem('testUsers') || '[]');
-    const userIndex = existingUsers.findIndex(u => u.user.email === userData.user.email);
-    
     const updatedUser: TestUser = {
         ...userData,
         user: {
@@ -94,15 +92,7 @@ export function ProfileForm({ userData }: { userData: TestUser }) {
         }
     };
     
-    if (userIndex > -1) {
-        existingUsers[userIndex] = updatedUser;
-    } else {
-        const defaultUsers = JSON.parse(localStorage.getItem('testUsers') || '[]');
-        defaultUsers.push(updatedUser);
-        localStorage.setItem('testUsers', JSON.stringify(defaultUsers));
-    }
-    
-    localStorage.setItem('testUsers', JSON.stringify(existingUsers));
+    updateUser(updatedUser);
 
     router.refresh();
   };

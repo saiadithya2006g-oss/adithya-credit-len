@@ -1,4 +1,5 @@
 
+
 import type { TestUser } from './definitions';
 import { generateDeterministicData } from './datagen';
 
@@ -168,41 +169,33 @@ export let testUsers: TestUser[] = [
 ];
 
 export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): TestUser | undefined => {
+    // For server-side rendering, return hardcoded data if available.
     if (typeof window === 'undefined') {
-        const user = testUsers.find(u => u.user.email === email);
-        if (user) {
-            const { monthlyBills, ...rest } = user;
-            return rest;
-        }
-        return undefined;
+        return testUsers.find(u => u.user.email === email);
+    }
+    
+    const userKey = `user_${email}`;
+    const storedUserRaw = localStorage.getItem(userKey);
+
+    // If user exists in localStorage, return that.
+    if (storedUserRaw) {
+        return JSON.parse(storedUserRaw);
     }
 
-    const storedUsersRaw = localStorage.getItem('testUsers');
-    let allUsers: TestUser[] = [...testUsers];
-    if (storedUsersRaw) {
-        const localUsers: TestUser[] = JSON.parse(storedUsersRaw);
-        const localUserMap = new Map(localUsers.map(u => [u.user.email, u]));
-        allUsers = allUsers.map(hardcodedUser => localUserMap.get(hardcodedUser.user.email) || hardcodedUser);
-        localUsers.forEach(localUser => {
-            if (!allUsers.some(u => u.user.email === localUser.user.email)) {
-                allUsers.push(localUser);
-            }
-        });
+    // Check hardcoded users as a fallback.
+    const hardcodedUser = testUsers.find(u => u.user.email === email);
+    if (hardcodedUser) {
+        return hardcodedUser;
     }
 
-    let user = allUsers.find(u => u.user.email === email);
-
-    if (user) {
-        if (!user.bills) user.bills = [];
-        const { monthlyBills, ...rest } = user;
-        return rest;
-    }
-
+    // If no user found and userDetails are provided, generate a new user.
     if (userDetails) {
         console.log(`Generating new data for ${email}`);
         const newUserData = generateDeterministicData(userDetails.uid, email, userDetails.fullName, userDetails.createdAt, userDetails.profileAvatar);
         // Add DOB to the newly generated user
-        newUserData.user.dateOfBirth = userDetails.dateOfBirth;
+        if(userDetails.dateOfBirth) {
+            newUserData.user.dateOfBirth = userDetails.dateOfBirth;
+        }
         addTestUser(newUserData);
         return newUserData;
     }
@@ -211,49 +204,21 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
 };
 
 
-export const addTestUser = (newUser: Omit<TestUser, 'monthlyBills'>) => {
+export const addTestUser = (newUser: TestUser) => {
     if (typeof window !== 'undefined') {
-        const storedUsersRaw = localStorage.getItem('testUsers');
-        const localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
-        
-        const userExists = localUsers.some((u:TestUser) => u.user.email === newUser.user.email) || testUsers.some(u => u.user.email === newUser.user.email);
-        
-        if (!userExists) {
-            localUsers.push(newUser);
-            localStorage.setItem('testUsers', JSON.stringify(localUsers));
-        } else {
-             // Update existing user data in local storage
-            const index = localUsers.findIndex((u: TestUser) => u.user.email === newUser.user.email);
-            if (index !== -1) {
-                localUsers[index] = newUser;
-            } else {
-                // This case handles updating a hard-coded user by adding it to local storage.
-                localUsers.push(newUser);
-            }
-            localStorage.setItem('testUsers', JSON.stringify(localUsers));
+        const userKey = `user_${newUser.user.email}`;
+        const existingUser = localStorage.getItem(userKey);
+        const hardcodedUserExists = testUsers.some(u => u.user.email === newUser.user.email);
+
+        if (!existingUser && !hardcodedUserExists) {
+             localStorage.setItem(userKey, JSON.stringify(newUser));
         }
     }
 };
 
 export const updateUser = (updatedUser: TestUser) => {
      if (typeof window !== 'undefined') {
-        let storedUsersRaw = localStorage.getItem('testUsers');
-        let localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
-        
-        let userFoundAndUpdated = false;
-
-        const localUserIndex = localUsers.findIndex(u => u.user.email === updatedUser.user.email);
-        if (localUserIndex > -1) {
-            localUsers[localUserIndex] = updatedUser;
-            userFoundAndUpdated = true;
-        }
-
-        if (!userFoundAndUpdated) {
-            const hardcodedUserIndex = testUsers.findIndex(u => u.user.email === updatedUser.user.email);
-            if (hardcodedUserIndex > -1) {
-                localUsers.push(updatedUser);
-            }
-        }
-        localStorage.setItem('testUsers', JSON.stringify(localUsers));
+        const userKey = `user_${updatedUser.user.email}`;
+        localStorage.setItem(userKey, JSON.stringify(updatedUser));
     }
 }
