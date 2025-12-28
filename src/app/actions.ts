@@ -10,10 +10,9 @@ import {
   type CreditCoachInput,
 } from "@/ai/flows/credit-coach-flow";
 import {
-  calculateSavings,
-  type SavingsCalculatorInput,
-  type SavingsCalculatorOutput,
+  calculateSavings
 } from "@/ai/flows/savings-calculator-flow";
+import type { SavingsCalculatorInput, SavingsCalculatorOutput } from "@/ai/schemas/savings-calculator-schema";
 
 
 export async function getIncomePrediction(
