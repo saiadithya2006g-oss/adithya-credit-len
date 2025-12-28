@@ -72,7 +72,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
             <SidebarTrigger className="md:hidden"/>
             <div className="hidden md:block">
-              <h1 className="text-2xl font-semibold">Welcome Martin!</h1>
+              
             </div>
             <div className="flex items-center gap-4">
                 <div className="w-full max-w-xs sm:max-w-sm">
