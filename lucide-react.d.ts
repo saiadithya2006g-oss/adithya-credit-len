@@ -11,6 +11,7 @@ declare module 'lucide-react' {
     }) => JSX.Element;
   
     export const User: Icon;
+    export const CheckBadge: Icon;
     // Add other icons here as you use them
   }
   

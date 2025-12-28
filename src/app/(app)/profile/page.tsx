@@ -12,7 +12,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Camera } from 'lucide-react';
+import { Camera, CheckBadge } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
@@ -168,6 +168,10 @@ export default function ProfilePage() {
                             <div className="text-center pt-2">
                                 <h2 className="text-2xl font-bold">{data.user.fullName}</h2>
                                 <p className="text-sm text-muted-foreground">{data.user.email}</p>
+                                <Badge variant="secondary" className="mt-2 bg-green-100 text-green-800 border-green-200">
+                                    <CheckBadge className="h-4 w-4 mr-1" />
+                                    Fully Verified
+                                </Badge>
                             </div>
                             <div className="w-full space-y-2 pt-4 border-t mt-4 text-sm">
                                 <div className="flex justify-between">
