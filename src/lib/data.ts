@@ -1,11 +1,27 @@
 
 
-import type { TestUser } from './definitions';
+import type { TestUser, Bill } from './definitions';
 import { generateDeterministicData } from './datagen';
 
 // This hardcoded data is now primarily a fallback or for specific initial users.
 // The main logic will now use generateDeterministicData for new users.
-export let testUsers: TestUser[] = [
+const hardcodedBills: Record<string, Bill[]> = {
+    "ravi.kumar@test.com": [
+        { "billId": "BILL-R01", "type": "Electricity", "amount": 910, "dueDate": "2024-12-25", "status": "paid" },
+        { "billId": "BILL-R02", "type": "Water", "amount": 260, "dueDate": "2024-12-28", "status": "paid" },
+        { "billId": "BILL-R03", "type": "Loan EMI", "amount": 4800, "dueDate": "2025-01-01", "status": "due" }
+    ],
+    "sar.khan@test.com": [
+        { "billId": "BILL-S01", "type": "Electricity", "amount": 750, "dueDate": "2024-07-20", "status": "due" },
+        { "billId": "BILL-S02", "type": "Water", "amount": 220, "dueDate": "2024-07-22", "status": "due" },
+    ],
+     "rajesh.kumar@test.com": [
+        { "billId": "BILL-T01", "type": "Mobile Recharge", "amount": 499, "dueDate": "2024-07-15", "status": "overdue" },
+    ]
+}
+
+
+export let testUsers: Omit<TestUser, 'bills'>[] = [
     // Ravi Kumar's data is kept as a baseline example.
     {
         "user": {
@@ -62,11 +78,6 @@ export let testUsers: TestUser[] = [
             { "month": "Apr 24", "score": 738 },
             { "month": "May 24", "score": 742 },
             { "month": "Jun 24", "score": 745 }
-        ],
-        "bills": [
-            { "billId": "BILL-R01", "type": "Electricity", "amount": 910, "dueDate": "2024-12-25", "status": "paid" },
-            { "billId": "BILL-R02", "type": "Water", "amount": 260, "dueDate": "2024-12-28", "status": "paid" },
-            { "billId": "BILL-R03", "type": "Loan EMI", "amount": 4800, "dueDate": "2025-01-01", "status": "due" }
         ]
     },
      {
@@ -113,10 +124,6 @@ export let testUsers: TestUser[] = [
             { month: 'May 24', score: 678 },
             { month: 'Jun 24', score: 680 },
         ],
-        bills: [
-            { "billId": "BILL-S01", "type": "Electricity", "amount": 750, "dueDate": "2024-07-20", "status": "due" },
-            { "billId": "BILL-S02", "type": "Water", "amount": 220, "dueDate": "2024-07-22", "status": "due" },
-        ],
     },
     {
         user: {
@@ -162,16 +169,20 @@ export let testUsers: TestUser[] = [
             { month: 'May 24', score: 575 },
             { month: 'Jun 24', score: 580 },
         ],
-        bills: [
-             { "billId": "BILL-T01", "type": "Mobile Recharge", "amount": 499, "dueDate": "2024-07-15", "status": "overdue" },
-        ],
     },
 ];
 
-export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): TestUser | undefined => {
+type FullTestUser = TestUser & { bills: Bill[] };
+
+export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): FullTestUser | undefined => {
     // For server-side rendering, return hardcoded data if available.
     if (typeof window === 'undefined') {
-        return testUsers.find(u => u.user.email === email);
+        const user = testUsers.find(u => u.user.email === email);
+        if (!user) return undefined;
+        return {
+            ...user,
+            bills: hardcodedBills[email] || []
+        };
     }
     
     const userKey = `user_${email}`;
@@ -179,13 +190,20 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
 
     // If user exists in localStorage, return that.
     if (storedUserRaw) {
-        return JSON.parse(storedUserRaw);
+        const user = JSON.parse(storedUserRaw) as TestUser;
+         return {
+            ...user,
+            bills: hardcodedBills[email] || []
+        };
     }
 
     // Check hardcoded users as a fallback.
     const hardcodedUser = testUsers.find(u => u.user.email === email);
     if (hardcodedUser) {
-        return hardcodedUser;
+         return {
+            ...hardcodedUser,
+            bills: hardcodedBills[email] || []
+        };
     }
 
     // If no user found and userDetails are provided, generate a new user.
@@ -197,7 +215,10 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
             newUserData.user.dateOfBirth = userDetails.dateOfBirth;
         }
         addTestUser(newUserData);
-        return newUserData;
+        return {
+            ...newUserData,
+            bills: [] // New users have no bill history initially
+        };
     }
 
     return undefined;

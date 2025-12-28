@@ -77,5 +77,4 @@ export type TestUser = {
   creditScore: CreditScore;
   loans: Loan[];
   scoreHistory: ScoreHistory[];
-  bills?: Bill[];
 };
