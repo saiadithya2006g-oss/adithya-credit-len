@@ -124,7 +124,7 @@ export function CreditScoreChart({ scoreHistory }: CreditScoreChartProps) {
           </ResponsiveContainer>
         </div>
       </CardContent>
-      <CardFooter className="border-t pt-4">
+      <CardFooter className="border-t pt-4 justify-center">
         {getChangeIndicator()}
       </CardFooter>
     </Card>
