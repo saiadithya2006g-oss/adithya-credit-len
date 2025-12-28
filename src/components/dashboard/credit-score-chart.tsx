@@ -14,7 +14,7 @@ type CreditScoreChartProps = {
 export function CreditScoreChart({ scoreHistory }: CreditScoreChartProps) {
 
   const getChangeIndicator = () => {
-    if (scoreHistory.length < 2) {
+    if (!scoreHistory || scoreHistory.length < 2) {
       return null;
     }
 
