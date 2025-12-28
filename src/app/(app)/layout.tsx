@@ -89,7 +89,6 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             {children}
         </main>
         <RiskMonitor />
-        <audio id="alert-sound" src="/alert.mp3" preload="auto"></audio>
       </SidebarInset>
     </SidebarProvider>
   );

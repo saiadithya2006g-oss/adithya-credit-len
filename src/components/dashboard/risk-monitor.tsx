@@ -72,11 +72,6 @@ export function RiskMonitor() {
 
         if (isDowngrade) {
             console.log('Risk downgrade detected!');
-            // Play sound
-            const alarm = document.getElementById('alert-sound') as HTMLAudioElement;
-            if (alarm) {
-                alarm.play().catch(e => console.error("Audio play failed:", e));
-            }
             
             // Show toast
             toast({
