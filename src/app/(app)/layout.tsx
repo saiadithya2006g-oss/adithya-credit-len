@@ -1,3 +1,4 @@
+'use client';
 import type { ReactNode } from "react";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { Logo } from "@/components/logo";
@@ -5,33 +6,87 @@ import Link from "next/link";
 import { MainNav } from "@/components/main-nav";
 import { RiskMonitor } from "@/components/dashboard/risk-monitor";
 import { AiSearch } from "@/components/ai-search";
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarHeader,
+  SidebarContent,
+  SidebarFooter,
+  SidebarTrigger,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarInset,
+} from "@/components/ui/sidebar";
+import { Home, User, Settings, LogOut, Wallet, BarChart2 } from "lucide-react";
+import { usePathname } from 'next/navigation';
 
 
 export default function AppLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const navItems = [
+    { name: 'Dashboard', href: '/dashboard', icon: Home },
+    { name: 'Analytics', href: '/analytics', icon: BarChart2 },
+    { name: 'Billing', href: '/billing', icon: Wallet },
+    { name: 'Profile', href: '/profile', icon: User },
+    { name: 'Settings', href: '/settings', icon: Settings },
+  ];
+
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <header className="sticky top-0 z-40 w-full border-b bg-card">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center gap-6 md:gap-10">
-            <Link href="/dashboard" className="flex items-center space-x-2">
-              <Logo className="h-6 w-6" />
-              <span className="hidden font-bold text-primary sm:inline-block">NBCFDC Credit Lens</span>
-            </Link>
-            <MainNav />
-          </div>
-          <div className="flex items-center gap-4">
-            <div className="w-full max-w-xs sm:max-w-sm">
-              <AiSearch />
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+           <div className="flex items-center gap-2">
+            <Logo className="h-7 w-7 text-white" />
+            <span className="font-bold text-lg text-white">Finance</span>
+           </div>
+        </SidebarHeader>
+        <SidebarContent>
+           <SidebarMenu>
+            {navItems.map((item) => (
+               <SidebarMenuItem key={item.name}>
+                <Link href={item.href} legacyBehavior passHref>
+                  <SidebarMenuButton isActive={pathname.startsWith(item.href)}>
+                    <item.icon className="h-5 w-5" />
+                    <span>{item.name}</span>
+                  </SidebarMenuButton>
+                </Link>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <SidebarMenu>
+             <SidebarMenuItem>
+                <SidebarMenuButton>
+                  <LogOut className="h-5 w-5" />
+                  <span>Logout</span>
+                </SidebarMenuButton>
+             </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="sticky top-0 z-40 w-full bg-background/80 backdrop-blur-sm">
+            <div className="container mx-auto flex h-16 items-center justify-between px-4">
+            <SidebarTrigger className="md:hidden"/>
+            <div className="hidden md:block">
+              <h1 className="text-2xl font-semibold">Welcome Martin!</h1>
             </div>
-            <UserNav />
-          </div>
-        </div>
-      </header>
-      <main className="flex-1 p-4 md:p-8">
-        {children}
-      </main>
-      <RiskMonitor />
-      <audio id="alert-sound" src="/alert.mp3" preload="auto"></audio>
-    </div>
+            <div className="flex items-center gap-4">
+                <div className="w-full max-w-xs sm:max-w-sm">
+                <AiSearch />
+                </div>
+                <UserNav />
+            </div>
+            </div>
+        </header>
+        <main className="flex-1 p-4 md:p-8">
+            {children}
+        </main>
+        <RiskMonitor />
+        <audio id="alert-sound" src="/alert.mp3" preload="auto"></audio>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

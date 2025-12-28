@@ -2,30 +2,32 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { Home, User, Settings, Wallet, BarChart2 } from 'lucide-react';
 
 export function MainNav() {
   const pathname = usePathname();
 
   const navigation = [
-    { name: 'Dashboard', href: '/dashboard' },
-    { name: 'Profile', href: '/profile' },
-    { name: 'Billing', href: '/billing' },
+    { name: 'Dashboard', href: '/dashboard', icon: Home },
+    { name: 'Analytics', href: '/analytics', icon: BarChart2 },
+    { name: 'Billing', href: '/billing', icon: Wallet },
+    { name: 'Profile', href: '/profile', icon: User },
+    { name: 'Settings', href: '/settings', icon: Settings },
   ];
 
   return (
-    <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
+    <SidebarMenu>
       {navigation.map((item) => (
-        <Link
-          key={item.name}
-          href={item.href}
-          className={cn(
-            'transition-colors hover:text-primary',
-            pathname.startsWith(item.href) ? 'text-foreground' : 'text-muted-foreground'
-          )}
-        >
-          {item.name}
-        </Link>
+        <SidebarMenuItem key={item.name}>
+           <Link href={item.href} legacyBehavior passHref>
+            <SidebarMenuButton isActive={pathname.startsWith(item.href)}>
+                <item.icon className="h-5 w-5" />
+                <span>{item.name}</span>
+            </SidebarMenuButton>
+          </Link>
+        </SidebarMenuItem>
       ))}
-    </nav>
+    </SidebarMenu>
   );
 }
