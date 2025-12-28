@@ -20,7 +20,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { getTestUser, testUsers, addTestUser } from "@/lib/data";
+import { getTestUser, addTestUser } from "@/lib/data";
 import { useAuth } from "@/firebase";
 import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 import type { TestUser } from "@/lib/definitions";
@@ -69,6 +69,7 @@ const LoginForm = () => {
                 fullName: user.displayName || "New User", 
                 createdAt: new Date().toISOString(), 
                 profileAvatar: user.photoURL || String(Math.floor(Math.random() * 10) + 1),
+                dateOfBirth: new Date(1990, 0, 1).toISOString(),
             });
             
             localStorage.setItem("loggedInUser", user.email);
@@ -80,7 +81,7 @@ const LoginForm = () => {
         }
     } catch (error: any) {
         // Don't show an error if the user closes the popup
-        if (error.code === 'auth/popup-closed-by-user') {
+        if (error.code === 'auth/cancelled-popup-request' || error.code === 'auth/popup-closed-by-user') {
             console.log("Google Sign-In popup closed by user.");
             return;
         }
@@ -290,3 +291,5 @@ export default function Home() {
     </main>
   );
 }
+
+    
