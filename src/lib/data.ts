@@ -1,3 +1,4 @@
+
 import type { TestUser } from './definitions';
 import { generateDeterministicData } from './datagen';
 
@@ -168,7 +169,12 @@ export let testUsers: TestUser[] = [
 
 export const getTestUser = (email: string, userDetails?: { uid: string, fullName: string, createdAt: string, profileAvatar: string, dateOfBirth: string }): TestUser | undefined => {
     if (typeof window === 'undefined') {
-        return testUsers.find(u => u.user.email === email);
+        const user = testUsers.find(u => u.user.email === email);
+        if (user) {
+            const { monthlyBills, ...rest } = user;
+            return rest;
+        }
+        return undefined;
     }
 
     const storedUsersRaw = localStorage.getItem('testUsers');
@@ -188,7 +194,8 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
 
     if (user) {
         if (!user.bills) user.bills = [];
-        return user;
+        const { monthlyBills, ...rest } = user;
+        return rest;
     }
 
     if (userDetails) {
@@ -204,10 +211,10 @@ export const getTestUser = (email: string, userDetails?: { uid: string, fullName
 };
 
 
-export const addTestUser = (newUser: TestUser) => {
+export const addTestUser = (newUser: Omit<TestUser, 'monthlyBills'>) => {
     if (typeof window !== 'undefined') {
         const storedUsersRaw = localStorage.getItem('testUsers');
-        const localUsers = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
+        const localUsers: TestUser[] = storedUsersRaw ? JSON.parse(storedUsersRaw) : [];
         
         const userExists = localUsers.some((u:TestUser) => u.user.email === newUser.user.email) || testUsers.some(u => u.user.email === newUser.user.email);
         

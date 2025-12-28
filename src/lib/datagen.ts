@@ -1,3 +1,4 @@
+
 import type { TestUser, MonthlyBill, ScoreHistory, CreditScore } from './definitions';
 
 // Pseudo-random number generator for deterministic results
@@ -104,7 +105,7 @@ function getRiskBand(score: number, need: 'high' | 'low'): CreditScore['riskBand
     }
 }
 
-export function generateDeterministicData(uid: string, email: string, fullName: string, createdAt: string, profileAvatar: string): TestUser {
+export function generateDeterministicData(uid: string, email: string, fullName: string, createdAt: string, profileAvatar: string): Omit<TestUser, 'monthlyBills'> {
     const prng = new PRNG(uid);
     const startYear = new Date(createdAt).getFullYear() - prng.nextInt(1, 5); // User exists for 1-5 years before signup
     const endYear = new Date().getFullYear();
@@ -178,7 +179,7 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
     const need = prng.next(0,1) > 0.5 ? 'high' : 'low';
 
 
-    const generatedUser: TestUser = {
+    const generatedUser: Omit<TestUser, 'monthlyBills'> = {
         user: {
             uid: uid,
             email: email,
@@ -210,7 +211,6 @@ export function generateDeterministicData(uid: string, email: string, fullName: 
         loans: [],
         scoreHistory: recentScoreHistory,
         bills: [],
-        monthlyBills: monthlyBills,
     };
 
     return generatedUser;
